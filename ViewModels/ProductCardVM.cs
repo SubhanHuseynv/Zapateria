@@ -7,6 +7,7 @@ namespace Zapateria.ViewModels
     {
         public int Id { get; set; }
         public string Name { get; set; } = null!;
+        public string Slug { get; set; } = null!;
         public string BrandName { get; set; } = null!;
         public decimal Price { get; set; }
         public decimal? OldPrice { get; set; }
@@ -31,6 +32,7 @@ namespace Zapateria.ViewModels
             {
                 Id = p.Id,
                 Name = p.Name,
+                Slug = p.Slug,
                 BrandName = p.Brand.Name,
                 Price = p.Price,
                 OldPrice = p.OldPrice,

@@ -57,6 +57,32 @@
       <label class="block"><span class="label">Sitatın müəllifi</span><input type="text" name="AboutQuoteAuthor" value="@Model["AboutQuoteAuthor"]" maxlength="80" class="input"></label>
     </section>
     <section class="card space-y-4 p-6">
+      <h2 class="font-bold">Ana səhifə: “Niyə biz” bölməsi</h2>
+      <p class="text-sm text-muted">İlk 3 başlıq məhsul səhifəsində üstünlük kimi də göstərilir. Başlığı boş olan bənd gizlənir.</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="label">1. başlıq</span><input type="text" name="Why1Title" value="@Model["Why1Title"]" maxlength="60" class="input"></label>
+        <label class="block"><span class="label">1. mətn</span><input type="text" name="Why1Text" value="@Model["Why1Text"]" maxlength="200" class="input"></label>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="label">2. başlıq</span><input type="text" name="Why2Title" value="@Model["Why2Title"]" maxlength="60" class="input"></label>
+        <label class="block"><span class="label">2. mətn</span><input type="text" name="Why2Text" value="@Model["Why2Text"]" maxlength="200" class="input"></label>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="label">3. başlıq</span><input type="text" name="Why3Title" value="@Model["Why3Title"]" maxlength="60" class="input"></label>
+        <label class="block"><span class="label">3. mətn</span><input type="text" name="Why3Text" value="@Model["Why3Text"]" maxlength="200" class="input"></label>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="label">4. başlıq</span><input type="text" name="Why4Title" value="@Model["Why4Title"]" maxlength="60" class="input"></label>
+        <label class="block"><span class="label">4. mətn</span><input type="text" name="Why4Text" value="@Model["Why4Text"]" maxlength="200" class="input"></label>
+      </div>
+    </section>
+    <section class="card space-y-4 p-6">
+      <h2 class="font-bold">Hüquqi səhifələr</h2>
+      <p class="text-sm text-muted">Boş saxlansa standart mətn göstərilir. Hər sətir ayrıca abzasdır.</p>
+      <label class="block"><span class="label">Gizlilik siyasəti</span><textarea name="PrivacyText" rows="6" class="input h-auto py-3">@Model["PrivacyText"]</textarea></label>
+      <label class="block"><span class="label">İstifadə şərtləri</span><textarea name="TermsText" rows="6" class="input h-auto py-3">@Model["TermsText"]</textarea></label>
+    </section>
+    <section class="card space-y-4 p-6">
       <h2 class="font-bold">SEO</h2>
       <label class="block"><span class="label">Meta title</span><input type="text" name="MetaTitle" value="@Model["MetaTitle"]" class="input"></label>
       <label class="block"><span class="label">Meta description</span><textarea name="MetaDescription" rows="3" class="input h-auto py-3">@Model["MetaDescription"]</textarea></label>

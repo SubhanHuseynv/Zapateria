@@ -162,6 +162,7 @@ namespace Zapateria.Services.Implementations
                     continue;
                 }
 
+                item.Slug = p.Slug;
                 item.BrandName = p.Brand.Name;
                 item.Sku = p.Sku;
                 item.UnitPrice = p.Price;

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
+using Zapateria.Models;
 using Zapateria.Services.Interfaces;
 using Zapateria.Utilities.Helpers;
 
@@ -9,6 +10,7 @@ namespace Zapateria.Services.Implementations
     {
         private readonly AppDbContext _context;
         private Dictionary<string, string>? _cache; // bir sorğu ərzində bir dəfə oxunur
+        private List<Category>? _categories;
 
         public LayoutService(AppDbContext context)
         {
@@ -23,6 +25,15 @@ namespace Zapateria.Services.Implementations
             _cache = new Dictionary<string, string>(SettingKeys.Defaults);
             foreach (var kv in fromDb) _cache[kv.Key] = kv.Value;
             return _cache;
+        }
+
+        // Menyu və footer üçün aktiv kateqoriyalar (Admin → Kateqoriyalar-dakı ad və sıra ilə)
+        public async Task<List<Category>> GetMenuCategoriesAsync()
+        {
+            return _categories ??= await _context.Categories.AsNoTracking()
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Id)
+                .ToListAsync();
         }
     }
 }

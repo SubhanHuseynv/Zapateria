@@ -7,6 +7,7 @@ namespace Zapateria.ViewModels
         public string Key { get; set; } = null!;
         public int ProductId { get; set; }
         public string Name { get; set; } = null!;
+        public string Slug { get; set; } = "";
         public string BrandName { get; set; } = "";
         public string Sku { get; set; } = "";
         public string Image { get; set; } = null!;

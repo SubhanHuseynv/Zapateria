@@ -1,5 +1,6 @@
 @model List<ProductCardVM>
 @{
+    ViewData["NoIndex"] = true;
     ViewData["Title"] = "İstək siyahısı";
 }
 <div class="container-x py-12">
@@ -10,7 +11,7 @@
     @foreach (var p in Model)
     {
       <li data-wishlist-item data-id="@p.Id" class="group relative">
-        <a href="@Url.Action("Details", "Shop", new { id = p.Id })" class="block">
+        <a href="@Ui.ProductUrl(p.Slug)" class="block">
           <div class="relative aspect-square overflow-hidden rounded-2xl bg-mist">
             <img src="~/assets/images/products/@p.MainImage" alt="@p.Name" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition group-hover:scale-105">
           </div>

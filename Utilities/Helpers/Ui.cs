@@ -55,6 +55,9 @@ namespace Zapateria.Utilities.Helpers
             _ => "bg-zinc-200 text-zinc-700",
         };
 
+        // Məhsul səhifəsinin ünvanı: /shop/{slug}
+        public static string ProductUrl(string slug) => "/shop/" + Uri.EscapeDataString(slug);
+
         public static string GenderName(string? gender) =>
             gender != null && Genders.TryGetValue(gender, out var name) ? name : gender ?? "";
 
@@ -108,6 +111,23 @@ namespace Zapateria.Utilities.Helpers
 
             string slug = Regex.Replace(clean.ToString().ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
             return slug.Length > 60 ? slug[..60].Trim('-') : slug;
+        }
+
+        // Canonical üçün: boş və izləmə parametrlərini (utm_*, fbclid, gclid) atır, page=1-i atır
+        public static string CleanQuery(HttpRequest request)
+        {
+            var qb = new QueryBuilder();
+            foreach (var pair in request.Query.OrderBy(p => p.Key, StringComparer.Ordinal))
+            {
+                string key = pair.Key.ToLowerInvariant();
+                if (key.StartsWith("utm_") || key is "fbclid" or "gclid") continue;
+                foreach (var v in pair.Value)
+                {
+                    if (string.IsNullOrEmpty(v) || (key == "page" && v == "1")) continue;
+                    qb.Add(pair.Key, v!);
+                }
+            }
+            return qb.ToQueryString().Value ?? "";
         }
 
         // Cari ünvanın query-sini saxlayaraq bir parametri dəyişir (səhifələmə üçün)

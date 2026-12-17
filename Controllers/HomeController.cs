@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
+using Zapateria.Models;
 using Zapateria.Services.Interfaces;
 using Zapateria.ViewModels;
 
@@ -45,8 +47,37 @@ namespace Zapateria.Controllers
             return View(vm);
         }
 
-        [Route("contact")]
-        public IActionResult Contact() => View();
+        [HttpGet("contact")]
+        public IActionResult Contact() => View(new ContactVM());
+
+        [HttpPost("contact")]
+        [EnableRateLimiting("contact")]
+        public async Task<IActionResult> Contact(ContactVM vm)
+        {
+            // Bot gizli sahəni doldurubsa: heç nə yazmadan "uğurlu" cavab veririk ki, bot fərqinə varmasın
+            if (!string.IsNullOrEmpty(vm.Website))
+            {
+                TempData["ContactSent"] = true;
+                return RedirectToAction(nameof(Contact));
+            }
+
+            string phoneDigits = new string((vm.Phone ?? "").Where(char.IsDigit).ToArray());
+            if (phoneDigits.Length is < 9 or > 15)
+                ModelState.AddModelError(nameof(vm.Phone), "Telefon nömrəsi düzgün deyil (məs. 055 123 45 67)");
+            if (!ModelState.IsValid) return View(vm);
+
+            _context.ContactMessages.Add(new ContactMessage
+            {
+                Name = vm.Name.Trim(),
+                Phone = vm.Phone!.Trim(),
+                Email = string.IsNullOrWhiteSpace(vm.Email) ? null : vm.Email.Trim(),
+                Message = vm.Message.Trim()
+            });
+            await _context.SaveChangesAsync();
+
+            TempData["ContactSent"] = true;
+            return RedirectToAction(nameof(Contact));
+        }
 
         [Route("faq")]
         public async Task<IActionResult> Faq()

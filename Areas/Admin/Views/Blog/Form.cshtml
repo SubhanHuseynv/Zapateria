@@ -16,7 +16,7 @@
     <label class="block"><span class="label">Dərc tarixi</span><input type="date" name="PublishedAt" value="@Model.PublishedAt.ToString("yyyy-MM-dd")" required class="input"></label>
     <p class="text-xs text-muted">Oxu müddəti mətnin uzunluğuna görə avtomatik hesablanır. Gələcək tarixli yazı saytda həmin gün görünür.</p>
     <div>
-      <label class="block"><span class="label">Üz şəkli</span><input type="file" name="image" accept="image/*" data-preview="preview-image" class="file-input"></label>
+      <label class="block"><span class="label">Üz şəkli</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="preview-image" class="file-input"></label>
       <span asp-validation-for="Image" class="field-error block"></span>
       <partial name="_ImagePreview" model='("preview-image", "blog", new[] { Model.Image })' />
     </div>

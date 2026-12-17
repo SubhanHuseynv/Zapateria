@@ -8,10 +8,20 @@
 <article class="container-x max-w-3xl py-12">
   <h1 class="display-lg">Gizlilik siyasəti</h1>
   <div class="prose-lux mt-8 text-[17px]">
-    <p>@s["SiteName"] sifarişin icrası üçün yalnız zəruri məlumatları (ad, soyad, telefon, ünvan, e-poçt) toplayır.</p>
-    <p>Saytdan sifariş verdikdə daxil etdiyiniz ad, telefon və ünvan sifarişin çatdırılması üçün saxlanılır və üçüncü şəxslərə verilmir. Səbətiniz yalnız brauzerinizdə (cookie) saxlanılır.</p>
-    <p>WhatsApp ilə sifariş də mümkündür: düyməyə toxunduqda seçdiyiniz məhsulun məlumatları hazır mesaj şəklində açılır və yalnız siz göndərdikdən sonra bizə çatır.</p>
-    <p>İstək siyahınız brauzerinizdə saxlanılır.</p>
-    <p>Məlumatlarınızın silinməsi üçün bizimlə əlaqə saxlayın: @s["Phone"].</p>
+    @if (!string.IsNullOrWhiteSpace(s["PrivacyText"]))
+    {
+      foreach (var paragraph in Ui.Paragraphs(s["PrivacyText"]))
+      {
+        <p>@paragraph</p>
+      }
+    }
+    else
+    {
+      <p>@s["SiteName"] sifarişin icrası üçün yalnız zəruri məlumatları (ad, soyad, telefon, ünvan, e-poçt) toplayır.</p>
+      <p>Saytdan sifariş verdikdə daxil etdiyiniz ad, telefon və ünvan sifarişin çatdırılması üçün saxlanılır və üçüncü şəxslərə verilmir. Səbətiniz yalnız brauzerinizdə (cookie) saxlanılır. Əlaqə formasından göndərdiyiniz ad, telefon və mesaj yalnız sizə cavab vermək üçün istifadə olunur.</p>
+      <p>WhatsApp ilə sifariş də mümkündür: düyməyə toxunduqda seçdiyiniz məhsulun məlumatları hazır mesaj şəklində açılır və yalnız siz göndərdikdən sonra bizə çatır.</p>
+      <p>İstək siyahınız brauzerinizdə saxlanılır.</p>
+      <p>Məlumatlarınızın silinməsi üçün bizimlə əlaqə saxlayın: @s["Phone"].</p>
+    }
   </div>
 </article>

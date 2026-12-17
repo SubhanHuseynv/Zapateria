@@ -33,6 +33,18 @@ namespace Zapateria.Utilities.Helpers
             ["AboutFounder"] = "",
             ["AboutQuote"] = "",
             ["AboutQuoteAuthor"] = "",
+            // Ana səhifə "Niyə biz" bölməsi (ilk 3 başlıq məhsul səhifəsində də göstərilir; boş başlıq gizlənir)
+            ["Why1Title"] = "Avropa istehsalı",
+            ["Why1Text"] = "İtaliya, İspaniya, Portuqaliya, Almaniya, Fransa və Danimarka emalatxanalarından.",
+            ["Why2Title"] = "Pulsuz metro çatdırılma",
+            ["Why2Text"] = "Metro ərazilərinə pulsuz, digər ünvanlara sərfəli qiymətlə.",
+            ["Why3Title"] = "3 iş günü qaytarma",
+            ["Why3Text"] = "Keyfiyyətsizlik aşkarlanarsa, 3 iş günü ərzində qaytarılır.",
+            ["Why4Title"] = "24/7 dəstək",
+            ["Why4Text"] = "WhatsApp və telefonla günün istənilən saatı.",
+            // Hüquqi səhifələr: boş olanda standart mətn göstərilir
+            ["PrivacyText"] = "",
+            ["TermsText"] = "",
         };
     }
 }

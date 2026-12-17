@@ -2,7 +2,7 @@
 @inject ILayoutService LayoutService
 @{
     var settings = await LayoutService.GetSettingAsync();
-    string url = Url.Action("Details", "Shop", new { id = Model.Id })!;
+    string url = Ui.ProductUrl(Model.Slug);
     int discount = Ui.DiscountPercent(Model.Price, Model.OldPrice);
 }
 <li>
@@ -29,7 +29,7 @@
     <div class="mt-4 flex flex-1 flex-col">
       <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">@Model.BrandName</p>
       <h3 class="mt-1 line-clamp-2 text-base font-semibold leading-snug">
-        <a href="@url" class="hover:underline hover:underline-offset-4">@Model.Name</a>
+        <a href="@url" class="link-underline">@Model.Name</a>
       </h3>
       <p class="mt-1.5 flex items-baseline gap-2">
         <span class="text-lg font-bold">@Ui.Price(Model.Price)</span>

@@ -106,27 +106,17 @@
 <section class="border-y border-line bg-white" aria-labelledby="why-title">
   <div class="container-x py-16">
     <h2 id="why-title" class="h-section mb-10 text-center">Niyə @s["SiteName"]?</h2>
+    @{ var whyIcons = new[] { "i-badge-check", "i-truck", "i-rotate-ccw", "i-headphones" }; }
     <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-      <li class="text-center">
-        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-navy text-white"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-badge-check"></use></svg></span>
-        <h3 class="mt-5 font-display text-2xl font-bold uppercase leading-none">Avropa istehsalı</h3>
-        <p class="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-muted">İtaliya, İspaniya, Portuqaliya, Almaniya, Fransa və Danimarka emalatxanalarından.</p>
-      </li>
-      <li class="text-center">
-        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-navy text-white"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-truck"></use></svg></span>
-        <h3 class="mt-5 font-display text-2xl font-bold uppercase leading-none">Pulsuz metro çatdırılma</h3>
-        <p class="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-muted">Metro ərazilərinə pulsuz, digər ünvanlara sərfəli qiymətlə.</p>
-      </li>
-      <li class="text-center">
-        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-navy text-white"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-rotate-ccw"></use></svg></span>
-        <h3 class="mt-5 font-display text-2xl font-bold uppercase leading-none">3 iş günü qaytarma</h3>
-        <p class="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-muted">Keyfiyyətsizlik aşkarlanarsa, 3 iş günü ərzində qaytarılır.</p>
-      </li>
-      <li class="text-center">
-        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-navy text-white"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-headphones"></use></svg></span>
-        <h3 class="mt-5 font-display text-2xl font-bold uppercase leading-none">24/7 dəstək</h3>
-        <p class="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-muted">WhatsApp və telefonla günün istənilən saatı.</p>
-      </li>
+      @for (int i = 1; i <= 4; i++)
+      {
+        if (string.IsNullOrWhiteSpace(s[$"Why{i}Title"])) continue;
+        <li class="text-center">
+          <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-navy text-white"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#@whyIcons[i - 1]"></use></svg></span>
+          <h3 class="mt-5 font-display text-2xl font-bold uppercase leading-none">@s[$"Why{i}Title"]</h3>
+          <p class="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-muted">@s[$"Why{i}Text"]</p>
+        </li>
+      }
     </ul>
   </div>
 </section>

@@ -1,8 +1,33 @@
 @model ProductDetailVM
+@inject ILayoutService LayoutService
 @{
     var p = Model.Product;
+    var settings = await LayoutService.GetSettingAsync();
     ViewData["Title"] = $"{p.Name} — {Ui.Price(p.Price)}";
     ViewData["Description"] = p.Description;
+    ViewData["Canonical"] = Ui.ProductUrl(p.Slug);
+    ViewData["OgImage"] = "/assets/images/products/" + p.MainImage;
+    ViewData["OgType"] = "product";
+    string origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    // Google üçün strukturlaşdırılmış məlumat (Product). JsonSerializer < > & simvollarını escape edir, <script> içində təhlükəsizdir.
+    string jsonLd = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "Product",
+        ["name"] = p.Name,
+        ["sku"] = p.Sku,
+        ["description"] = p.Description,
+        ["image"] = Model.Images.Select(i => $"{origin}/assets/images/products/{i}").ToArray(),
+        ["brand"] = new Dictionary<string, object> { ["@type"] = "Brand", ["name"] = p.Brand.Name },
+        ["offers"] = new Dictionary<string, object>
+        {
+            ["@type"] = "Offer",
+            ["url"] = origin + Ui.ProductUrl(p.Slug),
+            ["priceCurrency"] = "AZN",
+            ["price"] = Ui.Number(p.Price),
+            ["availability"] = p.ProductSizes.Any(ps => ps.InStock) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+        }
+    });
     int discount = Ui.DiscountPercent(p.Price, p.OldPrice);
     var sizes = p.ProductSizes.OrderBy(ps => ps.Size.Eu).ToList();
     bool soldOut = !sizes.Any(ps => ps.InStock);
@@ -15,6 +40,7 @@
         (p.Name, null)
     };
 }
+<script type="application/ld+json">@Html.Raw(jsonLd)</script>
 <partial name="_Breadcrumb" model="crumbs" />
 <div class="container-x grid gap-10 py-8 lg:grid-cols-2 lg:gap-16">
 
@@ -99,7 +125,7 @@
       <div class="mt-6 flex flex-wrap gap-3 sm:flex-nowrap">
         <div class="flex h-14 items-center rounded-full border border-line" role="group" aria-label="Say">
           <button type="button" data-qty="-1" aria-label="Azalt" class="grid h-14 w-12 cursor-pointer place-items-center"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-minus"></use></svg></button>
-          <input type="text" name="quantity" value="1" readonly aria-label="Say" class="w-6 bg-transparent text-center font-bold outline-none">
+          <input type="text" name="quantity" value="1" readonly data-max="@Zapateria.Services.Implementations.CartService.MaxQuantity" aria-label="Say" class="w-6 bg-transparent text-center font-bold outline-none">
           <button type="button" data-qty="1" aria-label="Artır" class="grid h-14 w-12 cursor-pointer place-items-center"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-plus"></use></svg></button>
         </div>
         <button type="submit" data-add-to-cart disabled="@soldOut" class="btn btn-dark order-last h-14 shrink grow basis-full cursor-pointer px-4 text-[15px] sm:order-none sm:basis-0">Səbətə əlavə et</button>
@@ -122,10 +148,22 @@
       <p data-order-message class="mt-2 h-5 text-sm font-semibold text-sale" aria-live="polite"></p>
     </form>
 
+    @{ var benefits = new[] { ("i-badge-check", (string?)null), ("i-truck", "~/faq#catdirilma"), ("i-rotate-ccw", "~/faq#qaytarma") }; }
     <ul class="mt-6 grid gap-3 border-t border-line pt-6 text-sm">
-      <li class="flex items-center gap-3"><svg class="icon text-navy" width="18" height="18" aria-hidden="true"><use href="#i-badge-check"></use></svg> Avropa istehsalı</li>
-      <li><a href="~/faq#catdirilma" class="flex items-center gap-3 underline-offset-4 hover:underline"><svg class="icon text-navy" width="18" height="18" aria-hidden="true"><use href="#i-truck"></use></svg> Metroya pulsuz çatdırılma</a></li>
-      <li><a href="~/faq#qaytarma" class="flex items-center gap-3 underline-offset-4 hover:underline"><svg class="icon text-navy" width="18" height="18" aria-hidden="true"><use href="#i-rotate-ccw"></use></svg> 3 iş günü qaytarma</a></li>
+      @for (int i = 0; i < benefits.Length; i++)
+      {
+        string benefit = settings[$"Why{i + 1}Title"];
+        if (string.IsNullOrWhiteSpace(benefit)) continue;
+        var (icon, link) = benefits[i];
+        if (link is null)
+        {
+          <li class="flex items-center gap-3"><svg class="icon text-navy" width="18" height="18" aria-hidden="true"><use href="#@icon"></use></svg> @benefit</li>
+        }
+        else
+        {
+          <li><a href="@Url.Content(link)" class="flex items-center gap-3 underline-offset-4 hover:underline"><svg class="icon text-navy" width="18" height="18" aria-hidden="true"><use href="#@icon"></use></svg> @benefit</a></li>
+        }
+      }
     </ul>
 
     <section class="mt-10 border-t border-line pt-8" aria-labelledby="desc-title">

@@ -1,5 +1,6 @@
 @model CheckoutVM
 @{
+    ViewData["NoIndex"] = true;
     ViewData["Title"] = "Sifarişi rəsmiləşdir";
     var crumbs = new List<(string, string?)> { ("Səbət", Url.Content("~/cart")), ("Sifariş", null) };
     var cart = Model.Cart;

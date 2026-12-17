@@ -1,3 +1,4 @@
+@model ContactVM
 @inject ILayoutService LayoutService
 @{
     ViewData["Title"] = "Əlaqə";
@@ -23,6 +24,50 @@
       <svg class="icon text-navy" width="24" height="24" aria-hidden="true"><use href="#i-clock"></use></svg>
       <p class="mt-5 text-xs uppercase tracking-[0.2em] text-muted">İş saatları</p>
       <p class="mt-1 text-2xl font-extrabold">@s["WorkingHours"]</p>
+    </div>
+  </div>
+
+  <div class="mt-16 grid items-start gap-10 xl:grid-cols-3">
+    <div class="xl:col-span-2">
+      <h2 id="contact-form-title" class="text-xl font-bold">Bizə yazın</h2>
+      <p class="mt-2 text-muted">Mesajınızı buraxın, operator ən qısa zamanda sizə zəng edəcək.</p>
+      @if (TempData["ContactSent"] is true)
+      {
+        <div role="status" class="admin-alert admin-alert-success mt-6">Mesajınız göndərildi. Təşəkkür edirik!</div>
+      }
+      <form asp-action="Contact" method="post" novalidate aria-labelledby="contact-form-title" class="mt-6 grid gap-6">
+        @if (!ViewData.ModelState.IsValid)
+        {
+          <div role="alert" class="admin-alert admin-alert-danger">Zəhmət olmasa qırmızı ilə qeyd olunan sahələri düzəldin.</div>
+        }
+        <div class="grid gap-6 sm:grid-cols-2">
+          <label class="block">
+            <span class="label">Ad</span>
+            <input asp-for="Name" autocomplete="name" maxlength="100" class="input">
+            <span asp-validation-for="Name" class="field-error block"></span>
+          </label>
+          <label class="block">
+            <span class="label">Telefon</span>
+            <input asp-for="Phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="055 123 45 67" maxlength="30" class="input">
+            <span asp-validation-for="Phone" class="field-error block"></span>
+          </label>
+        </div>
+        <label class="block">
+          <span class="label">E-poçt (istəyə görə)</span>
+          <input asp-for="Email" type="email" autocomplete="email" maxlength="150" class="input">
+          <span asp-validation-for="Email" class="field-error block"></span>
+        </label>
+        <label class="block">
+          <span class="label">Mesaj</span>
+          <textarea asp-for="Message" rows="5" maxlength="2000" class="input h-auto py-3"></textarea>
+          <span asp-validation-for="Message" class="field-error block"></span>
+        </label>
+        <div class="sr-only" aria-hidden="true">
+          <label>Vebsayt <input asp-for="Website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <p class="text-sm text-muted">Göndərməklə <a href="~/privacy" class="underline">gizlilik siyasəti</a> ilə razılaşırsınız.</p>
+        <div><button type="submit" class="btn btn-dark h-12 cursor-pointer px-6">Göndər</button></div>
+      </form>
     </div>
   </div>
 

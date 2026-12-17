@@ -3,6 +3,8 @@
     var b = Model.Blog;
     ViewData["Title"] = b.Title;
     ViewData["Description"] = b.Excerpt;
+    ViewData["OgImage"] = "/assets/images/blog/" + b.Image;
+    ViewData["OgType"] = "article";
     var crumbs = new List<(string, string?)> { ("Blog", Url.Content("~/blog")), (b.Title, null) };
 }
 <partial name="_Breadcrumb" model="crumbs" />

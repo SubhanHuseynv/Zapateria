@@ -30,7 +30,7 @@
       </div>
     </div>
     <div>
-      <label class="block"><span class="label">Şəkil (5:4, ən azı 1200 px, ən çox 4 MB)</span><input type="file" name="image" accept="image/*" data-preview="preview-image" class="file-input"></label>
+      <label class="block"><span class="label">Şəkil (5:4, ən azı 1200 px, ən çox 4 MB)</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="preview-image" class="file-input"></label>
       <span asp-validation-for="Image" class="field-error block"></span>
       <partial name="_ImagePreview" model='("preview-image", "slides", new[] { Model.Image })' />
     </div>

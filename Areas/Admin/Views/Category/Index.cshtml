@@ -3,8 +3,8 @@
     ViewData["Title"] = "Kateqoriyalar";
     var counts = (Dictionary<int, int>)ViewBag.Counts;
 }
-<partial name="_PageHeader" model='("Kateqoriyalar", (string?)null, (string?)null, (string?)null, false)' />
-<p class="mb-4 text-sm text-muted">Kateqoriyalar saytın menyusuna və filtrlərinə bağlıdır, ona görə yalnız redaktə olunur.</p>
+<partial name="_PageHeader" model='("Kateqoriyalar", (string?)null, (string?)null, "Yeni kateqoriya", false)' />
+<p class="mb-4 text-sm text-muted">Aktiv kateqoriyalar saytın menyusunda sıra ilə göstərilir. Cins kateqoriyaları (<code class="text-xs">gender</code>) silinmir; stil kateqoriyası məhsulu yoxdursa silinə bilər.</p>
 <div class="card relative overflow-x-auto">
   <table class="w-full min-w-[640px] text-sm">
     <thead class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
@@ -26,7 +26,7 @@
           <td class="p-3">@counts[c.Id]</td>
           <td class="p-3">@c.DisplayOrder</td>
           <td class="p-3"><partial name="_StatusBadge" model='(c.IsActive, "Aktiv", "Deaktiv")' /></td>
-          <partial name="_RowActions" model="(c.Id, c.Name, false)" />
+          <partial name="_RowActions" model='(c.Id, c.Name, c.FilterKey == "style" && counts[c.Id] == 0)' />
         </tr>
       }
     </tbody>

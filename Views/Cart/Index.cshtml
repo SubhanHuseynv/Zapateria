@@ -1,10 +1,11 @@
 @model CartVM
 @{
+    ViewData["NoIndex"] = true;
     ViewData["Title"] = "Səbət";
     var crumbs = new List<(string, string?)> { ("Səbət", null) };
 }
 <partial name="_Breadcrumb" model="crumbs" />
-<div class="container-x py-8">
+<div data-cart-page class="container-x py-8">
   <h1 class="display-lg mb-8">Səbət</h1>
 
   @if (TempData["CartSuccess"] is string ok)
@@ -30,7 +31,7 @@
         @foreach (var item in Model.Items)
         {
           <li class="flex gap-4 py-5">
-            <a href="@Url.Action("Details", "Shop", new { id = item.ProductId })" class="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-mist">
+            <a href="@(item.Slug.Length > 0 ? Ui.ProductUrl(item.Slug) : Url.Content("~/shop"))" class="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-mist">
               @if (!string.IsNullOrEmpty(item.Image))
               {
                 <img src="~/assets/images/products/@item.Image" alt="@item.Name" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
@@ -41,7 +42,7 @@
               {
                 <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">@item.BrandName</p>
               }
-              <a href="@Url.Action("Details", "Shop", new { id = item.ProductId })" class="font-semibold hover:underline">@item.Name</a>
+              <a href="@(item.Slug.Length > 0 ? Ui.ProductUrl(item.Slug) : Url.Content("~/shop"))" class="font-semibold hover:underline">@item.Name</a>
               <p class="text-sm text-muted">Ölçü: @item.Size@(item.ColorName != null ? $" · Rəng: {item.ColorName}" : "")</p>
               @if (item.Problem != null)
               {
@@ -50,10 +51,10 @@
               <div class="mt-auto flex flex-wrap items-center gap-3">
                 @if (item.Problem == null)
                 {
-                  <form asp-action="Update" method="post" class="inline-flex items-center gap-2">
+                  <form asp-action="Update" method="post" data-cart-form class="inline-flex items-center gap-2">
                     <input type="hidden" name="key" value="@item.Key">
                     <label class="text-sm text-muted" for="qty-@item.Key">Say</label>
-                    <select id="qty-@item.Key" name="quantity" data-auto-submit class="h-10 rounded-full border border-line bg-white px-4 font-semibold outline-none focus:border-navy">
+                    <select id="qty-@item.Key" name="quantity" data-cart-qty class="h-10 rounded-full border border-line bg-white px-4 font-semibold outline-none focus:border-navy">
                       @for (int q = 1; q <= Zapateria.Services.Implementations.CartService.MaxQuantity; q++)
                       {
                         <option value="@q" selected="@(q == item.Quantity)">@q</option>
@@ -62,7 +63,7 @@
                     <noscript><button type="submit" class="btn btn-outline h-10 px-4">Yenilə</button></noscript>
                   </form>
                 }
-                <form asp-action="Remove" method="post">
+                <form asp-action="Remove" method="post" data-cart-form>
                   <input type="hidden" name="key" value="@item.Key">
                   <button type="submit" class="cursor-pointer text-sm font-semibold text-muted underline-offset-4 hover:underline">Sil</button>
                 </form>

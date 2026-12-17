@@ -29,9 +29,42 @@ Admin panel: `/admin` (giriş: `/admin/account/login`, e-poçt `admin@zapateriao
   Çatdırıldı / Ləğv edildi), daxili qeyd, müştəriyə WhatsApp linki. Yalnız ləğv edilmiş sifariş silinə bilər.
 - Çatdırılma haqqı və checkout qeydi: Admin → Parametrlər → "Sifariş və çatdırılma".
 
+## Müraciətlər (əlaqə forması)
+
+- `/contact` səhifəsində forma: ad, telefon, e-poçt (istəyə görə), mesaj. Bir IP-dən 10 dəqiqədə ən çox 3 müraciət;
+  gizli "honeypot" sahəsi botların mesajını səssizcə atır.
+- Admin: **Müraciətlər** bölməsi — oxunmamış sayı menyuda görünür, açanda oxunmuş olur; WhatsApp/telefon linki, silmə.
+
+## Kateqoriyalar və mətnlər
+
+- Menyu və footer-dəki kateqoriyalar bazadan gəlir (Admin → Kateqoriyalar: ad, sıra, aktiv/deaktiv).
+- Stil kateqoriyası (İdman, Klassik, ...) əlavə edilə bilər; filtr ünvanı addan yaranır (`Çəkmə` → `?style=cekme`).
+  Məhsulu olmayan stil kateqoriyası silinə bilər. Kişi/Qadın (cins) kateqoriyaları silinmir.
+- Ana səhifənin "Niyə biz" bəndləri, məhsul səhifəsindəki üstünlüklər, Gizlilik və Şərtlər mətnləri:
+  Admin → Parametrlər.
+
+## Şəkil yükləmə
+
+Yalnız JPG, PNG, WEBP, GIF qəbul olunur. Format faylın məzmununa (ilk baytlara) görə yoxlanılır, fayl adı və
+brauzerin göndərdiyi tip kifayət deyil; SVG/HTML qəbul olunmur. Fayl diskə məzmuna uyğun uzantı ilə yazılır.
+
+## SEO
+
+- Məhsul ünvanı: `/shop/{slug}`. Köhnə `/shop/details/{id}` linkləri 301 ilə yeni ünvana yönlənir.
+- `/sitemap.xml` (səhifələr, aktiv məhsullar, dərc olunmuş bloqlar) və `/robots.txt` avtomatik yaranır.
+- Hər səhifədə canonical link (utm_*, fbclid, gclid atılır); səbət, checkout, istək siyahısı və xəta səhifələri `noindex`.
+- Məhsul səhifəsində Open Graph şəkli məhsulun öz şəklidir və Google üçün `Product` JSON-LD var.
+
 ## Serverdə (canlı)
 
 Mühit dəyişənləri: `ConnectionStrings__Default`, `AdminSeed__Email`, `AdminSeed__Password`.
+
+- `ASPNETCORE_ENVIRONMENT=Production`: HSTS və HTTPS yönləndirməsi aktivdir (`Hosting:HttpsRedirect`).
+- Nginx/IIS/Cloudflare arxasındadırsa: `Hosting__BehindProxy=true` — əsl IP (rate limit üçün) və https
+  `X-Forwarded-*` başlıqlarından oxunur. Birbaşa açıq serverdə bunu `false` saxlayın.
+- Giriş cookie-lərini şifrələyən açarlar bazada (`DataProtectionKeys` cədvəli) saxlanılır, restart/deploy-dan sonra
+  admin sistemdən çıxmır.
+- Yüklənən şəkillər `wwwroot/assets/images/...` qovluqlarındadır: deploy zamanı bu qovluqları silməyin, yedəkləyin.
 
 ## Səhifələr
 
@@ -39,12 +72,12 @@ Mühit dəyişənləri: `ConnectionStrings__Default`, `AdminSeed__Email`, `Admin
 |---|---|---|
 | index.html | `/` | Home/Index |
 | shop.html | `/shop?gender=&style=&size=&color=&min=&max=&sale=1&sort=&q=&page=` | Shop/Index |
-| product-details.html?id= | `/shop/details/{id}?size=` | Shop/Details |
+| product-details.html?id= | `/shop/{slug}?size=` (köhnə `/shop/details/{id}` → 301) | Shop/Item |
 | wishlist.html | `/wishlist` (cookie `wishlist`) | Shop/Wishlist |
 | blog.html, blog-details.html | `/blog`, `/blog/details/{id}` | Blog |
 | about, contact, faq, privacy, terms | `/about`, `/contact`, `/faq`, `/privacy`, `/terms` | Home |
 | 404.html | istənilən tapılmayan ünvan | Home/Error |
-| admin/*.html | `/admin/{product,category,brand,color,size,material,slide,blog,faq,value,setting}` | Areas/Admin |
+| admin/*.html | `/admin/{order,message,product,category,brand,color,size,material,slide,blog,faq,value,setting}` | Areas/Admin |
 
 ## Qərarlar (BACKEND.md-dəki açıq suallar)
 

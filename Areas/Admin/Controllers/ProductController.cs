@@ -235,6 +235,9 @@ namespace Zapateria.Areas.Admin.Controllers
                 ModelState.AddModelError(nameof(vm.Sku), "Bu SKU artıq istifadə olunur");
             if (!string.IsNullOrWhiteSpace(vm.Slug) && await _context.Products.AnyAsync(p => p.Slug == vm.Slug.Trim() && p.Id != id))
                 ModelState.AddModelError(nameof(vm.Slug), "Bu slug artıq istifadə olunur");
+            // Bu sözlər /shop/... altında sistem səhifələridir, məhsul ünvanı ola bilməz
+            if (vm.Slug?.Trim() is "index" or "details" or "item" or "wishlist")
+                ModelState.AddModelError(nameof(vm.Slug), "Bu slug sistem tərəfindən istifadə olunur");
 
             foreach (var (file, key) in new[] { (vm.MainImage, nameof(vm.MainImage)), (vm.HoverImage, nameof(vm.HoverImage)) })
             {

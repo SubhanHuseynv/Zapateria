@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
 using Zapateria.Models;
+using Zapateria.Utilities.Helpers;
 using Zapateria.ViewModels;
 
 namespace Zapateria.Controllers
@@ -74,10 +75,18 @@ namespace Zapateria.Controllers
             return View(vm);
         }
 
+        // Köhnə ünvan /shop/details/{id} → 301 ilə /shop/{slug} (axtarış sistemləri və paylaşılmış linklər üçün)
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null || id < 1) return BadRequest();
+            string? slug = await _context.Products.Where(p => p.Id == id && p.IsActive).Select(p => p.Slug).FirstOrDefaultAsync();
+            if (slug is null) return NotFound();
+            return RedirectPermanent(Ui.ProductUrl(slug) + Request.QueryString);
+        }
 
+        [HttpGet("shop/{slug:regex(^[[a-z0-9-]]+$)}")]
+        public async Task<IActionResult> Item(string slug)
+        {
             Product? product = await _context.Products
                 .Include(p => p.Brand)
                 .Include(p => p.Category)
@@ -85,11 +94,11 @@ namespace Zapateria.Controllers
                 .Include(p => p.Images)
                 .Include(p => p.ProductSizes).ThenInclude(ps => ps.Size)
                 .Include(p => p.ProductColors).ThenInclude(pc => pc.Color)
-                .FirstOrDefaultAsync(p => p.Id == id && p.IsActive);
+                .FirstOrDefaultAsync(p => p.Slug == slug && p.IsActive);
             if (product is null) return NotFound();
 
             // Baxış sayı "Populyar" sıralaması üçündür
-            await _context.Products.Where(p => p.Id == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
+            await _context.Products.Where(p => p.Id == product.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
 
             var images = new List<string> { product.MainImage };
             if (!string.IsNullOrEmpty(product.HoverImage)) images.Add(product.HoverImage);
@@ -107,7 +116,7 @@ namespace Zapateria.Controllers
                     .ToCards()
                     .ToListAsync()
             };
-            return View(vm);
+            return View("Details", vm);
         }
 
         // İstək siyahısı: "wishlist" cookie-sindəki id-lər (məs. 1-4-7)

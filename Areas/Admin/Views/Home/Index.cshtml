@@ -76,7 +76,7 @@
       @foreach (var row in Model.OutOfStock)
       {
         <li class="flex justify-between gap-3 rounded-lg bg-mist px-3 py-2">
-          <a asp-controller="Product" asp-action="Edit" asp-route-id="@row.Id" class="line-clamp-1 hover:underline">@row.Sku · @row.Name</a>
+          <a asp-controller="Product" asp-action="Edit" asp-route-id="@row.Id" class="line-clamp-1"><span class="link-underline">@row.Sku · @row.Name</span></a>
           <span class="shrink-0 font-bold text-sale">@(row.All ? "Hamısı" : "EU " + string.Join(", ", row.Sizes))</span>
         </li>
       }

@@ -53,18 +53,18 @@
         <h2 class="font-bold">Şəkillər</h2>
         <div class="grid gap-6 sm:grid-cols-2">
           <div>
-            <label class="block"><span class="label">Əsas şəkil@(isNew ? "" : " (dəyişmək üçün seçin)")</span><input type="file" name="MainImage" accept="image/*" data-preview="preview-mainimage" class="file-input"></label>
+            <label class="block"><span class="label">Əsas şəkil@(isNew ? "" : " (dəyişmək üçün seçin)")</span><input type="file" name="MainImage" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="preview-mainimage" class="file-input"></label>
             <span asp-validation-for="MainImage" class="field-error block"></span>
             <partial name="_ImagePreview" model='("preview-mainimage", "products", new[] { Model.ExistingMainImage })' />
           </div>
           <div>
-            <label class="block"><span class="label">İkinci şəkil (kartın üzərinə gələndə)</span><input type="file" name="HoverImage" accept="image/*" data-preview="preview-hoverimage" class="file-input"></label>
+            <label class="block"><span class="label">İkinci şəkil (kartın üzərinə gələndə)</span><input type="file" name="HoverImage" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="preview-hoverimage" class="file-input"></label>
             <span asp-validation-for="HoverImage" class="field-error block"></span>
             <partial name="_ImagePreview" model='("preview-hoverimage", "products", new[] { Model.ExistingHoverImage })' />
           </div>
         </div>
         <div>
-          <label class="block"><span class="label">Əlavə şəkillər (bir neçə fayl@(isNew ? "" : "; yeni seçim köhnələri əvəz edir"))</span><input type="file" name="Images" accept="image/*" multiple data-preview="preview-images" class="file-input"></label>
+          <label class="block"><span class="label">Əlavə şəkillər (bir neçə fayl@(isNew ? "" : "; yeni seçim köhnələri əvəz edir"))</span><input type="file" name="Images" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-preview="preview-images" class="file-input"></label>
           <span asp-validation-for="Images" class="field-error block"></span>
           <partial name="_ImagePreview" model='("preview-images", "products", Model.ExistingImages.Cast<string?>().ToArray())' />
         </div>

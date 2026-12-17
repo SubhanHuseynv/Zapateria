@@ -1,5 +1,6 @@
 @model OrderSuccessVM
 @{
+    ViewData["NoIndex"] = true;
     ViewData["Title"] = "Sifariş qəbul olundu";
     string text = $"Salam! Saytdan {Model.Number} nömrəli sifariş verdim.";
 }

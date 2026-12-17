@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
 using Zapateria.Models;
 using Zapateria.Services.Interfaces;
+using Zapateria.Utilities.Helpers;
 using Zapateria.ViewModels;
 
 namespace Zapateria.Controllers
@@ -20,6 +22,9 @@ namespace Zapateria.Controllers
             _layout = layout;
         }
 
+        // main.js fetch() sorğularına "X-Requested-With: fetch" başlığını əlavə edir
+        private bool IsFetch => Request.Headers["X-Requested-With"] == "fetch";
+
         [Route("cart")]
         public async Task<IActionResult> Index() => View(await _cart.BuildAsync());
 
@@ -27,11 +32,24 @@ namespace Zapateria.Controllers
         public async Task<IActionResult> Add(int productId, int size, int? color, int quantity = 1)
         {
             string? error = await _cart.AddAsync(productId, size, color, quantity);
+
+            // fetch() ilə gələn sorğuya səhifə yox, JSON cavab qaytarılır (səhifə yenilənmir)
+            if (IsFetch)
+            {
+                return error != null
+                    ? BadRequest(new { ok = false, message = error, count = _cart.Count() })
+                    : Json(new { ok = true, message = "Məhsul səbətə əlavə olundu.", count = _cart.Count() });
+            }
+
             if (error != null)
             {
                 TempData["CartError"] = error;
-                return productId > 0
-                    ? Redirect(Url.Action("Details", "Shop", new { id = productId }) + (size > 0 ? $"?size={size}" : ""))
+                // Birbaşa məhsulun slug ünvanına (köhnə /shop/details/{id} → 301 əlavə yönləndirməsi olmadan)
+                string? slug = productId > 0
+                    ? await _context.Products.Where(p => p.Id == productId && p.IsActive).Select(p => p.Slug).FirstOrDefaultAsync()
+                    : null;
+                return slug != null
+                    ? Redirect(Ui.ProductUrl(slug) + (size > 0 ? $"?size={size}" : ""))
                     : RedirectToAction(nameof(Index));
             }
             TempData["CartSuccess"] = "Məhsul səbətə əlavə olundu.";
@@ -42,6 +60,7 @@ namespace Zapateria.Controllers
         public IActionResult Update(string key, int quantity)
         {
             _cart.Update(key ?? "", quantity);
+            if (IsFetch) return Json(new { ok = true, count = _cart.Count() });
             return RedirectToAction(nameof(Index));
         }
 
@@ -49,6 +68,7 @@ namespace Zapateria.Controllers
         public IActionResult Remove(string key)
         {
             _cart.Remove(key ?? "");
+            if (IsFetch) return Json(new { ok = true, count = _cart.Count() });
             return RedirectToAction(nameof(Index));
         }
 

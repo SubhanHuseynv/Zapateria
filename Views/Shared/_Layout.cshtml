@@ -7,7 +7,13 @@
     string description = ViewData["Description"] as string ?? s["MetaDescription"];
     string whatsapp = s["WhatsAppNumber"];
     int cartCount = CartService.Count();
+    var menuCategories = await LayoutService.GetMenuCategoriesAsync();
     string origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    // Canonical: səhifə öz ünvanını verə bilər (məs. məhsul), yoxsa cari ünvan; izləmə parametrləri (utm_*, fbclid) atılır
+    string canonical = ViewData["Canonical"] as string
+        ?? Context.Request.Path + Ui.CleanQuery(Context.Request);
+    string ogImage = ViewData["OgImage"] as string ?? "/assets/images/og.jpg";
+    bool noIndex = ViewData["NoIndex"] is true;
 }
 <!DOCTYPE html>
 <html lang="az">
@@ -17,12 +23,23 @@
   <title>@title</title>
   <meta name="description" content="@description">
   <meta name="theme-color" content="#0A1F44">
-  <meta property="og:type" content="website">
+  @if (noIndex)
+  {
+    <meta name="robots" content="noindex, follow">
+  }
+  else
+  {
+    <link rel="canonical" href="@(origin + canonical)">
+  }
+  <meta property="og:type" content="@(ViewData["OgType"] as string ?? "website")">
+  <meta property="og:url" content="@(origin + canonical)">
   <meta property="og:site_name" content="@siteName">
   <meta property="og:title" content="@(ViewData["Title"] ?? s["MetaTitle"])">
   <meta property="og:description" content="@description">
-  <meta property="og:image" content="@origin/assets/images/og.jpg">
+  <meta property="og:image" content="@(origin + ogImage)">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="~/assets/images/favicon.svg" type="image/svg+xml">
+  <partial name="_Fonts" />
   <link rel="stylesheet" href="~/assets/css/style.css" asp-append-version="true">
   <script src="~/assets/js/main.js" asp-append-version="true" defer></script>
 </head>
@@ -46,10 +63,10 @@
       <span class="h-1.5 w-1.5 rounded-full bg-navy transition-transform duration-500 group-hover:scale-150" aria-hidden="true"></span>
     </a>
     <nav aria-label="Əsas naviqasiya" class="hidden flex-1 justify-center gap-5 lg:flex xl:gap-9">
-      <a href="~/shop?gender=men" class="nav-link">Kişi</a>
-      <a href="~/shop?gender=women" class="nav-link">Qadın</a>
-      <a href="~/shop?style=sport" class="nav-link">İdman</a>
-      <a href="~/shop?style=classic" class="nav-link">Klassik</a>
+      @foreach (var c in menuCategories)
+      {
+        <a href="/shop?@c.FilterQuery" class="nav-link">@c.Name</a>
+      }
       <a href="~/shop?sale=1" class="nav-link !text-sale">Endirimlər</a>
       <a href="~/about" class="nav-link">Haqqımızda</a>
       <a href="~/blog" class="nav-link">Blog</a>
@@ -63,12 +80,10 @@
         <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-heart"></use></svg>
         <span data-wishlist-count hidden class="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-navy px-1 text-[10px] font-bold text-white">0</span>
       </a>
-      <a href="~/cart" aria-label="Səbət (@cartCount)" class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-mist">
+      <a href="~/cart" data-cart-link aria-label="Səbət (@cartCount)" class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-mist">
         <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-bag"></use></svg>
-        @if (cartCount > 0)
-        {
-          <span class="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-navy px-1 text-[10px] font-bold text-white">@(cartCount > 99 ? "99+" : cartCount.ToString())</span>
-        }
+        @* Sayğac həmişə çap olunur ki, fetch-dən sonra JS onu yeniləyə bilsin *@
+        <span data-cart-count hidden="@(cartCount == 0)" class="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-navy px-1 text-[10px] font-bold text-white">@(cartCount > 99 ? "99+" : cartCount.ToString())</span>
       </a>
     </div>
   </div>
@@ -96,10 +111,10 @@
       <button type="button" data-menu-close aria-label="Bağla" class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-mist"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-x"></use></svg></button>
     </div>
     <ul class="space-y-1">
-      <li><a href="~/shop?gender=men" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Kişi</a></li>
-      <li><a href="~/shop?gender=women" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Qadın</a></li>
-      <li><a href="~/shop?style=sport" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">İdman</a></li>
-      <li><a href="~/shop?style=classic" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Klassik</a></li>
+      @foreach (var c in menuCategories)
+      {
+        <li><a href="/shop?@c.FilterQuery" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">@c.Name</a></li>
+      }
       <li><a href="~/shop?sale=1" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Endirimlər</a></li>
       <li><a href="~/about" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Haqqımızda</a></li>
       <li><a href="~/contact" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Əlaqə</a></li>
@@ -142,10 +157,10 @@
     <div>
       <p class="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-white/50">Kateqoriyalar</p>
       <ul class="space-y-2.5">
-        <li><a href="~/shop?gender=men" class="text-sm text-white/80 transition hover:text-white">Kişi</a></li>
-        <li><a href="~/shop?gender=women" class="text-sm text-white/80 transition hover:text-white">Qadın</a></li>
-        <li><a href="~/shop?style=sport" class="text-sm text-white/80 transition hover:text-white">İdman</a></li>
-        <li><a href="~/shop?style=classic" class="text-sm text-white/80 transition hover:text-white">Klassik</a></li>
+        @foreach (var c in menuCategories)
+        {
+          <li><a href="/shop?@c.FilterQuery" class="text-sm text-white/80 transition hover:text-white">@c.Name</a></li>
+        }
         <li><a href="~/shop?sale=1" class="text-sm text-white/80 transition hover:text-white">Endirimlər</a></li>
       </ul>
     </div>

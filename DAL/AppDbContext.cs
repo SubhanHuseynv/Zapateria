@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Zapateria.Models;
 
 namespace Zapateria.DAL
 {
-    public class AppDbContext : IdentityDbContext<AppUser>
+    // IDataProtectionKeyContext: giriş cookie-lərini şifrələyən açarlar bazada saxlanılır,
+    // ona görə server yenidən başlayanda və ya yeni deploy-da admin sistemdən çıxmır.
+    public class AppDbContext : IdentityDbContext<AppUser>, IDataProtectionKeyContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -24,6 +27,8 @@ namespace Zapateria.DAL
         public DbSet<Setting> Settings { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<ContactMessage> ContactMessages { get; set; }
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -79,6 +84,14 @@ namespace Zapateria.DAL
                 i.Property(x => x.UnitPrice).HasPrecision(10, 2);
                 // Məhsul silinsə sifariş tarixçəsi qalır
                 i.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.SetNull);
+            });
+            builder.Entity<ContactMessage>(m =>
+            {
+                m.Property(x => x.Name).HasMaxLength(100);
+                m.Property(x => x.Phone).HasMaxLength(30);
+                m.Property(x => x.Email).HasMaxLength(150);
+                m.Property(x => x.Message).HasMaxLength(2000);
+                m.HasIndex(x => x.IsRead);
             });
         }
     }

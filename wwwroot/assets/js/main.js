@@ -17,6 +17,30 @@
     if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };
 
+  /* ───────── fetch: formanı səhifəni yeniləmədən göndərmək ─────────
+     Forma məlumatı (antiforgery token daxil) FormData ilə göndərilir.
+     "X-Requested-With: fetch" başlığını görən controller redirect əvəzinə JSON qaytarır.
+     Cavab JSON deyilsə (şəbəkə xətası, token vaxtı bitib və s.) xəta atılır —
+     çağıran tərəf onda formanı adi qaydada göndərir (form.submit()). */
+  const postForm = async (form) => {
+    const res = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'X-Requested-With': 'fetch', Accept: 'application/json' },
+      credentials: 'same-origin',
+    });
+    return res.json();
+  };
+
+  // Header-dəki səbət sayğacı
+  const setCartCount = (n) => {
+    $$('[data-cart-count]').forEach((el) => {
+      el.textContent = n > 99 ? '99+' : n;
+      el.hidden = !n;
+    });
+    $$('[data-cart-link]').forEach((a) => a.setAttribute('aria-label', `Səbət (${n})`));
+  };
+
   /* ───────── Şəkil tapılmadıqda placeholder ───────── */
   const placeholder = new URL('../images/placeholder-shoe.svg', document.currentScript.src).href;
   const usePlaceholder = (img) => {
@@ -190,7 +214,7 @@
   /* ───────── Məhsul səhifəsi: rəng, ölçü, say, sifariş ───────── */
   const form = $('[data-order-form]');
   if (form) {
-    const MAX_QTY = 10;
+    const MAX_QTY = Number(form.elements.quantity.dataset.max) || 10; // serverdəki CartService.MaxQuantity
     const qty = form.elements.quantity;
     const message = $('[data-order-message]', form);
     const orderBtn = $('[data-whatsapp-order]', form);
@@ -200,15 +224,46 @@
     // Rəng/ölçü seçimi yoxlaması: məhsulda rəng yoxdursa rəng tələb olunmur
     const hasColors = () => $$('input[name="color"]', form).length > 0;
     const hasSizes = () => $$('input[name="size"]', form).length > 0;
+    // ok=true: yaşıl mesaj + "Səbətə bax" linki; ok=false: qırmızı xəta mətni
+    const setMessage = (text, ok = false) => {
+      message.textContent = text;
+      message.classList.toggle('text-sale', !ok);
+      message.classList.toggle('text-emerald-700', ok);
+      if (ok && text) {
+        const link = document.createElement('a');
+        link.href = ($('[data-cart-link]') || {}).href || '/cart';
+        link.className = 'underline underline-offset-4';
+        link.textContent = 'Səbətə bax';
+        message.append(' · ', link);
+      }
+    };
     const checkChoice = () => {
+      setMessage('');
       const d = orderBtn ? orderBtn.dataset : {};
       if (hasSizes() && !picked('size')) { message.textContent = d.msgSize || 'Zəhmət olmasa ölçü seçin'; return false; }
       if (hasColors() && !picked('color')) { message.textContent = d.msgColor || 'Zəhmət olmasa rəng seçin'; return false; }
       message.textContent = '';
       return true;
     };
-    // "Səbətə əlavə et": seçim yoxdursa forma göndərilmir (server də yoxlayır)
-    on(form, 'submit', (e) => { if (!checkChoice()) e.preventDefault(); });
+    // "Səbətə əlavə et": seçim yoxdursa forma göndərilmir (server də yoxlayır).
+    // Seçim düzgündürsə məhsul fetch ilə əlavə olunur, səhifə yenilənmir.
+    const addBtn = $('[data-add-to-cart]', form);
+    on(form, 'submit', async (e) => {
+      e.preventDefault();
+      if (!checkChoice() || addBtn.disabled) return;
+      addBtn.disabled = true;
+      addBtn.setAttribute('aria-busy', 'true');
+      try {
+        const data = await postForm(form);
+        setMessage(data.message || '', data.ok);
+        if (typeof data.count === 'number') setCartCount(data.count);
+      } catch {
+        form.submit(); // fetch alınmadısa (şəbəkə, vaxtı keçmiş token) adi göndərmə
+      } finally {
+        addBtn.disabled = false;
+        addBtn.removeAttribute('aria-busy');
+      }
+    });
 
     $$('input[name="color"]', form).forEach((input) => on(input, 'change', () => {
       $('[data-color-label]', form).textContent = input.dataset.name || input.value;
@@ -252,6 +307,47 @@
         `Link: ${location.href}`,
       ].filter(Boolean).join('\n');
       window.open(whatsappUrl(text), '_blank', 'noopener');
+    });
+  }
+
+  /* ───────── Səbət səhifəsi: say dəyişmə və silmə (fetch) ─────────
+     Əməliyyatdan sonra /cart yenidən fetch ilə alınır və yalnız [data-cart-page] hissəsi dəyişdirilir —
+     məbləğlər, çatdırılma və xəbərdarlıqlar serverdəki eyni Razor şablonundan gəlir. */
+  const cartPage = $('[data-cart-page]');
+  if (cartPage) {
+    let busy = false;
+    const refreshCart = async (form) => {
+      if (busy) return;
+      busy = true;
+      const focusId = document.activeElement && document.activeElement.id;
+      cartPage.setAttribute('aria-busy', 'true');
+      cartPage.style.opacity = '.6';
+      try {
+        const data = await postForm(form);
+        if (typeof data.count === 'number') setCartCount(data.count);
+        const html = await (await fetch(location.href, { credentials: 'same-origin' })).text();
+        const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-cart-page]');
+        if (!fresh) { location.reload(); return; }
+        cartPage.replaceChildren(...fresh.childNodes);
+        const focusEl = focusId && document.getElementById(focusId);
+        if (focusEl) focusEl.focus();
+      } catch {
+        form.submit();
+      } finally {
+        busy = false;
+        cartPage.removeAttribute('aria-busy');
+        cartPage.style.opacity = '';
+      }
+    };
+    // Hadisələr cartPage-ə bağlanır (delegation): içindəki HTML dəyişəndə də işləməyə davam edir
+    on(cartPage, 'submit', (e) => {
+      const f = e.target.closest('[data-cart-form]');
+      if (!f) return;
+      e.preventDefault();
+      refreshCart(f);
+    });
+    on(cartPage, 'change', (e) => {
+      if (e.target.matches('[data-cart-qty]')) refreshCart(e.target.form);
     });
   }
 

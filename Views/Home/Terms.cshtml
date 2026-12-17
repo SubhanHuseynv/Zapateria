@@ -8,9 +8,19 @@
 <article class="container-x max-w-3xl py-12">
   <h1 class="display-lg">İstifadə şərtləri</h1>
   <div class="prose-lux mt-8 text-[17px]">
-    <p>Saytda göstərilən qiymətlər Azərbaycan manatı (₼) ilədir və ƏDV daxildir.</p>
-    <p>Sifariş WhatsApp vasitəsilə verilir və operator tərəfindən təsdiqləndikdən sonra qüvvəyə minir.</p>
-    <p>Ödəniş məhsul təhvil verilərkən qapıda nağd həyata keçirilir.</p>
-    <p>Saytdakı bütün məzmun @s["SiteName"]-ya məxsusdur və icazəsiz istifadə edilə bilməz.</p>
+    @if (!string.IsNullOrWhiteSpace(s["TermsText"]))
+    {
+      foreach (var paragraph in Ui.Paragraphs(s["TermsText"]))
+      {
+        <p>@paragraph</p>
+      }
+    }
+    else
+    {
+      <p>Saytda göstərilən qiymətlər Azərbaycan manatı (₼) ilədir və ƏDV daxildir.</p>
+      <p>Sifariş sayt və ya WhatsApp vasitəsilə verilir və operator tərəfindən təsdiqləndikdən sonra qüvvəyə minir.</p>
+      <p>Ödəniş məhsul təhvil verilərkən qapıda nağd həyata keçirilir.</p>
+      <p>Saytdakı bütün məzmun @s["SiteName"]-ya məxsusdur və icazəsiz istifadə edilə bilməz.</p>
+    }
   </div>
 </article>

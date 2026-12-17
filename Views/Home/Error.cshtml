@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Xəta baş verdi";
+}
+<section class="container-x grid min-h-[60vh] place-items-center py-24 text-center">
+  <div class="animate-fade-up">
+    <p class="eyebrow">@Context.Response.StatusCode</p>
+    <h1 class="display-hero mt-3">Xəta baş verdi</h1>
+    <p class="mx-auto mt-4 max-w-md text-muted">Zəhmət olmasa bir az sonra yenidən cəhd edin.</p>
+    <a href="~/" class="btn btn-dark mt-8">Ana səhifəyə qayıt</a>
+  </div>
+</section>

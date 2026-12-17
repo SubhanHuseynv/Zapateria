@@ -1,0 +1,30 @@
+@model List<ProductCardVM>
+@{
+    ViewData["Title"] = "İstək siyahısı";
+}
+<div class="container-x py-12">
+  <h1 class="display-lg mb-8">İstək siyahısı</h1>
+
+  <!-- Kartları server "wishlist" cookie-sinə görə çap edir; JS siyahıda olmayan kartları gizlədir -->
+  <ul data-wishlist-list hidden="@(Model.Count == 0)" class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+    @foreach (var p in Model)
+    {
+      <li data-wishlist-item data-id="@p.Id" class="group relative">
+        <a href="@Url.Action("Details", "Shop", new { id = p.Id })" class="block">
+          <div class="relative aspect-square overflow-hidden rounded-2xl bg-mist">
+            <img src="~/assets/images/products/@p.MainImage" alt="@p.Name" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition group-hover:scale-105">
+          </div>
+          <p class="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">@p.BrandName</p>
+          <p class="font-semibold">@p.Name</p>
+          <p class="font-bold">@Ui.Price(p.Price)</p>
+        </a>
+        <button type="button" data-wishlist-remove aria-label="İstək siyahısından çıxar" class="absolute right-3 top-3 grid h-9 w-9 cursor-pointer place-items-center rounded-full bg-white shadow-sm"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      </li>
+    }
+  </ul>
+
+  <div data-wishlist-empty hidden="@(Model.Count > 0)" class="py-20 text-center">
+    <svg class="icon mx-auto text-line" width="40" height="40" aria-hidden="true"><use href="#i-heart"></use></svg>
+    <p class="mt-4 text-muted">İstək siyahınız boşdur. Bəyəndiyiniz məhsullarda ♥ düyməsinə toxunun.</p>
+  </div>
+</div>

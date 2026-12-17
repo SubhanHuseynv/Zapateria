@@ -1,0 +1,16 @@
+@inject ILayoutService LayoutService
+@{
+    ViewData["Title"] = "Gizlilik siyasəti";
+    var s = await LayoutService.GetSettingAsync();
+    var crumbs = new List<(string, string?)> { ("Gizlilik siyasəti", null) };
+}
+<partial name="_Breadcrumb" model="crumbs" />
+<article class="container-x max-w-3xl py-12">
+  <h1 class="display-lg">Gizlilik siyasəti</h1>
+  <div class="prose-lux mt-8 text-[17px]">
+    <p>@s["SiteName"] sifarişin icrası üçün yalnız zəruri məlumatları (ad, soyad, telefon, ünvan, e-poçt) toplayır.</p>
+    <p>Sifarişlər WhatsApp vasitəsilə qəbul olunur: düyməyə toxunduqda seçdiyiniz məhsulun məlumatları hazır mesaj şəklində açılır və yalnız siz göndərdikdən sonra bizə çatır.</p>
+    <p>İstək siyahınız brauzerinizdə saxlanılır.</p>
+    <p>Məlumatlarınızın silinməsi üçün bizimlə əlaqə saxlayın: @s["Phone"].</p>
+  </div>
+</article>

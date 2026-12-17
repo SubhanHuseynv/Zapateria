@@ -1,0 +1,30 @@
+@model List<Slide>
+@{
+    ViewData["Title"] = "Slaydlar (hero)";
+}
+<partial name="_PageHeader" model='("Slaydlar (hero)", (string?)null, (string?)null, "Yeni slayd", false)' />
+<div class="card relative overflow-x-auto">
+  <table class="w-full min-w-[640px] text-sm">
+    <thead class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
+      <tr>
+        <th scope="col" class="p-3">Slayd</th>
+        <th scope="col" class="p-3">Üst yazı</th>
+        <th scope="col" class="p-3">Sıra</th>
+        <th scope="col" class="p-3">Status</th>
+        <th scope="col" class="p-3"><span class="sr-only">Əməliyyatlar</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var s in Model)
+      {
+        <tr class="border-b border-line/60 last:border-0 hover:bg-mist/50">
+          <td class="p-3"><a asp-action="Edit" asp-route-id="@s.Id" class="flex items-center gap-3"><img src="~/assets/images/slides/@s.Image" alt="" loading="lazy" class="h-12 w-16 shrink-0 rounded-lg bg-mist object-cover"><span class="font-semibold hover:underline">@s.Title</span></a></td>
+          <td class="p-3">@s.Eyebrow</td>
+          <td class="p-3">@s.DisplayOrder</td>
+          <td class="p-3"><partial name="_StatusBadge" model='(s.IsActive, "Aktiv", "Deaktiv")' /></td>
+          <partial name="_RowActions" model="(s.Id, s.Title, true)" />
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

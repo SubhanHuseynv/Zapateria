@@ -1,0 +1,321 @@
+/* Zapatería — main.js (vanilla JS, asılılıq yoxdur)
+   Mətn və məlumatlar HTML-dədir; bu fayl yalnız davranışı idarə edir.
+   Hər blok öz data-* atributunu axtarır, səhifədə yoxdursa heç nə etmir. */
+(function () {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const on = (el, type, fn, opts) => el && el.addEventListener(type, fn, opts);
+  const lockScroll = (locked) => { document.body.style.overflow = locked ? 'hidden' : ''; };
+  // Açıq panelin içində Tab: fokus paneldən çıxıb arxadakı səhifəyə keçməsin
+  const trapTab = (panel, e) => {
+    const items = $$('a[href], button, input:not([type="hidden"]), select', panel).filter((el) => el.offsetParent);
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+
+  /* ───────── Şəkil tapılmadıqda placeholder ───────── */
+  const placeholder = new URL('../images/placeholder-shoe.svg', document.currentScript.src).href;
+  const usePlaceholder = (img) => {
+    if (img.src !== placeholder) img.src = placeholder;
+  };
+  document.addEventListener('error', (e) => e.target.tagName === 'IMG' && usePlaceholder(e.target), true);
+  $$('img').forEach((img) => img.complete && img.getAttribute('src') && !img.naturalWidth && usePlaceholder(img));
+
+  /* ───────── Header: sürüşdürəndə alt xətt ───────── */
+  const header = $('[data-header]');
+  if (header) {
+    const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 8);
+    onScroll();
+    on(window, 'scroll', onScroll, { passive: true });
+  }
+
+  /* ───────── Mobil menyu ───────── */
+  const menu = $('[data-menu]');
+  const menuBtn = $('[data-menu-open]');
+  const setMenu = (open) => {
+    if (!menu || menu.hasAttribute('data-open') === open) return;
+    menu.toggleAttribute('data-open', open);
+    menu.inert = !open;
+    menuBtn.setAttribute('aria-expanded', open);
+    lockScroll(open);
+    (open ? $('button[data-menu-close]', menu) : menuBtn).focus();
+  };
+  on(menuBtn, 'click', () => setMenu(true));
+  $$('[data-menu-close]').forEach((el) => on(el, 'click', () => setMenu(false)));
+  if (menu) $$('a', menu).forEach((a) => on(a, 'click', () => setMenu(false)));
+
+  /* ───────── Axtarış paneli ───────── */
+  const searchPanel = $('[data-search-panel]');
+  const searchBtn = $('[data-search-toggle]');
+  const setSearch = (open) => {
+    if (!searchPanel) return;
+    searchPanel.hidden = !open;
+    searchBtn.setAttribute('aria-expanded', open);
+    (open ? $('input[name="q"]', searchPanel) : searchBtn).focus();
+  };
+  on(searchBtn, 'click', () => setSearch(searchPanel.hidden));
+  on($('[data-search-close]'), 'click', () => setSearch(false));
+
+  /* ───────── Kataloq: mobil filtr paneli ─────────
+     Filtrləmə adi GET forması ilədir; JS yalnız paneli açıb-bağlayır. */
+  const filterPanel = $('[data-filter-panel]');
+  const filterBtn = $('[data-filter-open]');
+  const setFilter = (open) => {
+    if (!filterPanel || filterPanel.hasAttribute('data-open') === open) return;
+    filterPanel.toggleAttribute('data-open', open);
+    filterBtn.setAttribute('aria-expanded', open);
+    lockScroll(open);
+    (open ? $('button[data-filter-close]', filterPanel) : filterBtn).focus();
+  };
+  on(filterBtn, 'click', () => setFilter(true));
+  $$('[data-filter-close]').forEach((el) => on(el, 'click', () => setFilter(false)));
+
+  // Sıralama dəyişəndə formanı göndər
+  $$('[data-auto-submit]').forEach((el) => on(el, 'change', () => el.form.requestSubmit()));
+
+  // Ekran böyüyəndə (telefonu çevirəndə) mobil panellər bağlansın, yoxsa səhifənin sürüşməsi kilidli qalır
+  on(matchMedia('(min-width: 64rem)'), 'change', (e) => {
+    if (!e.matches) return;
+    setMenu(false);
+    setFilter(false);
+  });
+
+  on(document, 'keydown', (e) => {
+    if (e.key === 'Tab') {
+      const panel = [menu, filterPanel].find((el) => el && el.hasAttribute('data-open'));
+      if (panel) trapTab(panel, e);
+    }
+    if (e.key !== 'Escape') return;
+    setMenu(false);
+    setFilter(false);
+    if (searchPanel && !searchPanel.hidden) setSearch(false);
+  });
+
+  /* ───────── Hero slayder ───────── */
+  $$('[data-slider]').forEach((slider) => {
+    const slides = $$('[data-slide]', slider);
+    const dotsBox = $('[data-slider-dots]', slider);
+    if (!slides.length) return;
+    let current = 0;
+    let timer;
+
+    const dots = slides.map((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hero-dot';
+      b.setAttribute('aria-label', `Slayd ${i + 1}`);
+      on(b, 'click', () => { go(i); start(); });
+      dotsBox.append(b);
+      return b;
+    });
+    const go = (i) => {
+      current = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => s.toggleAttribute('data-active', k === current));
+      dots.forEach((d, k) => d.setAttribute('aria-current', k === current));
+    };
+    const stop = () => clearInterval(timer);
+    const inUse = () => (matchMedia('(hover: hover)').matches && slider.matches(':hover')) || $(':focus-visible', slider);
+    const start = () => {
+      stop();
+      if (slides.length > 1 && !inUse() && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        timer = setInterval(() => go(current + 1), 7000);
+      }
+    };
+
+    on($('[data-slider-prev]', slider), 'click', () => { go(current - 1); start(); });
+    on($('[data-slider-next]', slider), 'click', () => { go(current + 1); start(); });
+    on(slider, 'mouseenter', stop);
+    on(slider, 'mouseleave', start);
+    on(slider, 'focusin', stop);
+    on(slider, 'focusout', () => setTimeout(start));
+    // Mobil: barmaqla sürüşdürmə
+    let startX = 0;
+    let startY = 0;
+    on(slider, 'touchstart', (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+    on(slider, 'touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { go(current + (dx < 0 ? 1 : -1)); start(); }
+    }, { passive: true });
+
+    if (slides.length < 2) dotsBox.parentElement.hidden = true;
+    go(0);
+    slider.setAttribute('data-ready', '');
+    start();
+  });
+
+  /* ───────── Məhsul qalereyası ───────── */
+  $$('[data-gallery]').forEach((gallery) => {
+    const images = $$('[data-gallery-image]', gallery);
+    const thumbs = $$('[data-gallery-thumb]', gallery);
+    let current = 0;
+    const show = (i) => {
+      current = (i + images.length) % images.length;
+      images.forEach((img, k) => {
+        img.classList.toggle('opacity-100', k === current);
+        img.classList.toggle('opacity-0', k !== current);
+        img.setAttribute('aria-hidden', k !== current);
+      });
+      thumbs.forEach((t, k) => t.setAttribute('aria-current', k === current));
+    };
+    thumbs.forEach((t, i) => on(t, 'click', () => show(i)));
+    on(gallery, 'keydown', (e) => {
+      if (e.key === 'ArrowRight') show(current + 1);
+      if (e.key === 'ArrowLeft') show(current - 1);
+    });
+    show(0);
+  });
+
+  /* ───────── Modal (<dialog>) ───────── */
+  $$('[data-modal-open]').forEach((btn) => on(btn, 'click', () => document.getElementById(btn.dataset.modalOpen).showModal()));
+  $$('dialog').forEach((dialog) => {
+    on(dialog, 'click', (e) => e.target === dialog && dialog.close());
+    $$('[data-modal-close]', dialog).forEach((b) => on(b, 'click', () => dialog.close()));
+  });
+
+  /* ───────── WhatsApp ─────────
+     Nömrə: <body data-whatsapp="994554423293"> */
+  const whatsappUrl = (text) => `https://wa.me/${document.body.dataset.whatsapp}?text=${encodeURIComponent(text)}`;
+
+  // Məhsul kartı: "WhatsApp ilə soruş"
+  $$('[data-whatsapp-ask]').forEach((a) => {
+    const url = new URL(a.dataset.url, location.href).href;
+    a.href = whatsappUrl(`Salam! Bu məhsul haqqında məlumat almaq istəyirəm:\n${a.dataset.name}\n${url}`);
+  });
+
+  /* ───────── Məhsul səhifəsi: rəng, ölçü, say, sifariş ───────── */
+  const form = $('[data-order-form]');
+  if (form) {
+    const MAX_QTY = 10;
+    const qty = form.elements.quantity;
+    const message = $('[data-order-message]', form);
+    const orderBtn = $('[data-whatsapp-order]', form);
+    const picked = (name) => $(`input[name="${name}"]:checked`, form);
+    const sizeInput = (value) => $(`input[name="size"][value="${CSS.escape(value)}"]`, form);
+
+    on(form, 'submit', (e) => e.preventDefault());
+
+    $$('input[name="color"]', form).forEach((input) => on(input, 'change', () => {
+      $('[data-color-label]', form).textContent = input.value;
+      message.textContent = '';
+    }));
+    $$('input[name="size"]', form).forEach((input) => on(input, 'change', () => {
+      message.textContent = '';
+    }));
+    const pickSize = (value) => {
+      const input = sizeInput(value);
+      if (!input || input.disabled) return false;
+      input.checked = true;
+      input.dispatchEvent(new Event('change'));
+      return true;
+    };
+
+    // Kartdakı ölçüyə klik: product-details.html?id=1&size=42
+    const preset = new URLSearchParams(location.search).get('size');
+    if (preset) pickSize(preset);
+
+    // Say −/+ (1-dən MAX_QTY-yə qədər)
+    $$('[data-qty]', form).forEach((btn) => on(btn, 'click', () => {
+      qty.value = Math.min(MAX_QTY, Math.max(1, Number(qty.value) + Number(btn.dataset.qty)));
+    }));
+
+    // WhatsApp ilə sifariş
+    on(orderBtn, 'click', () => {
+      const size = picked('size');
+      const color = picked('color');
+      const d = orderBtn.dataset;
+      if (!size) { message.textContent = d.msgSize; return; }
+      if (!color) { message.textContent = d.msgColor; return; }
+      message.textContent = '';
+      const text = [
+        'Salam! Bu məhsulu sifariş etmək istəyirəm:',
+        `Məhsul: ${d.name}`,
+        `Brend: ${d.brand}`,
+        `Kod: ${d.sku}`,
+        `Ölçü: ${size.value}`,
+        `Rəng: ${color.value}`,
+        `Say: ${qty.value}`,
+        `Qiymət: ${d.price} ₼`,
+        `Link: ${location.href}`,
+      ].join('\n');
+      window.open(whatsappUrl(text), '_blank', 'noopener');
+    });
+  }
+
+  /* ───────── İstək siyahısı ─────────
+     Yalnız məhsul id-ləri saxlanılır: localStorage + "wishlist" cookie ("1-4-7").
+     MVC-də controller cookie-ni oxuyub wishlist səhifəsini çap edə bilər. */
+  const WISH_KEY = 'wishlist';
+  const readWish = () => {
+    try { return localStorage.getItem(WISH_KEY); } catch { return null; }
+  };
+  const getWish = () => (readWish() || '').split('-').filter(Boolean);
+  const renderWish = () => {
+    const ids = getWish();
+    $$('[data-wishlist-count]').forEach((el) => {
+      el.textContent = ids.length > 99 ? '99+' : ids.length;
+      el.hidden = !ids.length;
+    });
+    $$('[data-wishlist-toggle]').forEach((b) => b.setAttribute('aria-pressed', ids.includes(b.dataset.id)));
+    const list = $('[data-wishlist-list]');
+    if (list) {
+      const items = $$('[data-wishlist-item]', list);
+      items.forEach((li) => { li.hidden = !ids.includes(li.dataset.id); });
+      list.hidden = !items.some((li) => !li.hidden);
+      $('[data-wishlist-empty]').hidden = !list.hidden;
+    }
+  };
+  const saveWish = (ids) => {
+    const value = ids.join('-');
+    try { localStorage.setItem(WISH_KEY, value); } catch { /* gizli rejim */ }
+    document.cookie = `${WISH_KEY}=${value}; path=/; max-age=31536000; samesite=lax`;
+    renderWish();
+  };
+  const toggleWish = (id) => {
+    const ids = getWish();
+    saveWish(ids.includes(id) ? ids.filter((x) => x !== id) : [id, ...ids]);
+  };
+  $$('[data-wishlist-toggle]').forEach((b) => on(b, 'click', () => toggleWish(b.dataset.id)));
+  $$('[data-wishlist-remove]').forEach((b) => on(b, 'click', () => toggleWish(b.closest('[data-wishlist-item]').dataset.id)));
+  on(window, 'pageshow', (e) => e.persisted && renderWish());
+  renderWish();
+
+  /* ───────── FAQ: faq.html#slug həmin sualı açır ───────── */
+  const openFaq = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const item = id && document.getElementById(id);
+    if (!item || item.tagName !== 'DETAILS') return;
+    item.open = true;
+    // Sual yapışqan header-in altında qalmasın (brauzerin öz #keçidi də bu boşluğa riayət edir)
+    const header = $('header');
+    item.style.scrollMarginTop = `${(header ? header.getBoundingClientRect().bottom : 0) + 16}px`;
+    item.scrollIntoView();
+  };
+  on(window, 'hashchange', openFaq);
+  openFaq();
+
+  /* ───────── Admin ───────── */
+  // Silmə təsdiqi: <form data-confirm="Silinsin?">
+  $$('form[data-confirm]').forEach((f) => on(f, 'submit', (e) => {
+    if (!confirm(f.dataset.confirm)) e.preventDefault();
+  }));
+  // Şəkil önizləməsi: <input type="file" data-preview="element-id">
+  $$('input[type="file"][data-preview]').forEach((input) => {
+    const box = document.getElementById(input.dataset.preview);
+    const saved = Array.from(box.children); // serverdəki mövcud şəkillər: seçim ləğv olunanda geri qayıdır
+    on(input, 'change', () => {
+      box.replaceChildren(...(input.files.length ? Array.from(input.files).map((file) => {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.onload = () => URL.revokeObjectURL(img.src);
+        img.alt = '';
+        img.className = 'h-20 w-20 shrink-0 rounded-lg bg-mist object-cover';
+        return img;
+      }) : saved));
+    });
+  });
+})();

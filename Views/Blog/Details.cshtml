@@ -1,0 +1,39 @@
+@model BlogDetailVM
+@{
+    var b = Model.Blog;
+    ViewData["Title"] = b.Title;
+    ViewData["Description"] = b.Excerpt;
+    var crumbs = new List<(string, string?)> { ("Blog", Url.Content("~/blog")), (b.Title, null) };
+}
+<partial name="_Breadcrumb" model="crumbs" />
+<article class="container-x max-w-3xl py-12">
+  <p class="text-sm text-muted">@Ui.AzDate(b.PublishedAt) · @Ui.ReadMinutes(b.Content) dəq oxu</p>
+  <h1 class="display-md mt-3">@b.Title</h1>
+  <p class="mt-5 text-lg text-muted">@b.Excerpt</p>
+  <div class="relative my-10 aspect-[16/9] overflow-hidden rounded-3xl bg-mist">
+    <img src="~/assets/images/blog/@b.Image" alt="@b.Title" class="absolute inset-0 h-full w-full object-cover">
+  </div>
+  <div class="prose-lux text-[17px]">
+    @foreach (var paragraph in Ui.Paragraphs(b.Content))
+    {
+      <p>@paragraph</p>
+    }
+  </div>
+  <div class="mt-10 flex flex-wrap gap-3">
+    <a href="~/shop" class="btn btn-dark">Kolleksiyaya bax <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+    <a href="~/blog" class="btn btn-outline">Bütün yazılar</a>
+  </div>
+</article>
+
+@if (Model.Others.Count > 0)
+{
+  <section class="container-x py-16" aria-labelledby="more-title">
+    <h2 id="more-title" class="h-section mb-8">Digər yazılar</h2>
+    <ul class="grid gap-10 md:grid-cols-3">
+      @foreach (var other in Model.Others)
+      {
+        <partial name="_BlogCard" model="other" view-data='new ViewDataDictionary(ViewData) { ["HeadingLevel"] = "h3" }' />
+      }
+    </ul>
+  </section>
+}

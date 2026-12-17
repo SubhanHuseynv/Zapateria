@@ -1,0 +1,9 @@
+@model (bool Active, string On, string Off)
+@if (Model.Active)
+{
+  <span class="badge bg-emerald-100 text-emerald-800">@Model.On</span>
+}
+else
+{
+  <span class="badge bg-zinc-200 text-zinc-700">@Model.Off</span>
+}

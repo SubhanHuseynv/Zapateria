@@ -1,0 +1,11 @@
+@model (int Id, string Name, bool CanDelete)
+<td class="whitespace-nowrap p-3 text-right">
+  <a asp-action="Edit" asp-route-id="@Model.Id" aria-label="Redaktə et" title="Redaktə et" class="icon-btn"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-pencil"></use></svg></a>
+  @if (Model.CanDelete)
+  {
+    <form asp-action="Delete" method="post" data-confirm="“@Model.Name” silinsin? Bu əməliyyat geri qaytarılmır." class="inline">
+      <input type="hidden" name="Id" value="@Model.Id">
+      <button type="submit" aria-label="Sil" title="Sil" class="icon-btn icon-btn-danger cursor-pointer"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-trash-2"></use></svg></button>
+    </form>
+  }
+</td>

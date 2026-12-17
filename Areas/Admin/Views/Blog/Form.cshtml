@@ -1,0 +1,28 @@
+@model Blog
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni yazı" : Model.Title;
+}
+<partial name="_PageHeader" model='((string)ViewData["Title"]!, "Bloqlar", "Blog", (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post" enctype="multipart/form-data">
+  <div class="card max-w-2xl space-y-4 p-6">
+    <label class="block"><span class="label">Başlıq</span><input type="text" name="Title" value="@Model.Title" required maxlength="150" class="input"></label>
+    <span asp-validation-for="Title" class="field-error block"></span>
+    <label class="block"><span class="label">Qısa mətn</span><textarea name="Excerpt" rows="2" required maxlength="300" class="input h-auto py-3">@Model.Excerpt</textarea></label>
+    <span asp-validation-for="Excerpt" class="field-error block"></span>
+    <label class="block"><span class="label">Məzmun (hər abzas yeni sətirdə)</span><textarea name="Content" rows="10" required class="input h-auto py-3">@Model.Content</textarea></label>
+    <span asp-validation-for="Content" class="field-error block"></span>
+    <label class="block"><span class="label">Dərc tarixi</span><input type="date" name="PublishedAt" value="@Model.PublishedAt.ToString("yyyy-MM-dd")" required class="input"></label>
+    <p class="text-xs text-muted">Oxu müddəti mətnin uzunluğuna görə avtomatik hesablanır. Gələcək tarixli yazı saytda həmin gün görünür.</p>
+    <div>
+      <label class="block"><span class="label">Üz şəkli</span><input type="file" name="image" accept="image/*" data-preview="preview-image" class="file-input"></label>
+      <span asp-validation-for="Image" class="field-error block"></span>
+      <partial name="_ImagePreview" model='("preview-image", "blog", new[] { Model.Image })' />
+    </div>
+    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" class="h-4 w-4 accent-navy"> Dərc olunub
+      <input type="hidden" name="IsActive" value="false">
+    </label>
+  </div>
+</form>

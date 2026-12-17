@@ -1,0 +1,146 @@
+@model ProductFormVM
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni məhsul" : Model.Name;
+}
+<partial name="_PageHeader" model='((string)ViewData["Title"]!, "Məhsullar", "Product", (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="@(isNew ? "Create" : "Edit")" method="post" enctype="multipart/form-data">
+  @if (!isNew)
+  {
+    <input type="hidden" name="Id" value="@Model.Id">
+  }
+  <div class="grid gap-6 xl:grid-cols-3">
+    <div class="space-y-6 xl:col-span-2">
+      <section class="card space-y-4 p-6">
+        <h2 class="font-bold">Ad və təsvir</h2>
+        <label class="block"><span class="label">Ad</span><input type="text" name="Name" value="@Model.Name" required maxlength="150" class="input"></label>
+        <span asp-validation-for="Name" class="field-error block"></span>
+        <label class="block"><span class="label">Təsvir</span><textarea name="Description" rows="4" required class="input h-auto py-3">@Model.Description</textarea></label>
+        <span asp-validation-for="Description" class="field-error block"></span>
+        <!-- Deaktiv material yalnız artıq seçilibsə göstərilir -->
+        <label class="block"><span class="label">Material</span>
+          <select name="MaterialId" class="input">
+            <option value="">— Material seçin —</option>
+            @foreach (var m in Model.Materials)
+            {
+              <option value="@m.Id" selected="@(Model.MaterialId == m.Id)">@m.Name@(m.IsActive ? "" : " (deaktiv)")</option>
+            }
+          </select>
+        </label>
+        <span asp-validation-for="MaterialId" class="field-error block"></span>
+      </section>
+      <section class="card space-y-4 p-6">
+        <h2 class="font-bold">Ölçülər və stok</h2>
+        <p class="text-xs text-muted">Bu məhsulda olan ölçüləri işarələyin. Ölçü bitəndə “Yoxdur” seçin: saytda “bitib” kimi görünəcək.</p>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          @for (int i = 0; i < Model.Sizes.Count; i++)
+          {
+            var s = Model.Sizes[i];
+            <div class="rounded-xl border border-line p-3">
+              <input type="hidden" name="Sizes[@i].SizeId" value="@s.SizeId">
+              <input type="hidden" name="Sizes[@i].Eu" value="@s.Eu">
+              <label class="flex cursor-pointer items-center gap-2 text-xs font-bold"><input type="checkbox" name="Sizes[@i].IsSelected" value="true" checked="@s.IsSelected" class="h-4 w-4 accent-navy"> EU @s.Eu</label>
+              <select name="Sizes[@i].InStock" aria-label="EU @s.Eu stok" class="input mt-2 h-10 px-2">
+                <option value="true" selected="@s.InStock">Var</option>
+                <option value="false" selected="@(!s.InStock)">Yoxdur</option>
+              </select>
+            </div>
+          }
+        </div>
+      </section>
+      <section class="card space-y-4 p-6">
+        <h2 class="font-bold">Şəkillər</h2>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div>
+            <label class="block"><span class="label">Əsas şəkil@(isNew ? "" : " (dəyişmək üçün seçin)")</span><input type="file" name="MainImage" accept="image/*" data-preview="preview-mainimage" class="file-input"></label>
+            <span asp-validation-for="MainImage" class="field-error block"></span>
+            <partial name="_ImagePreview" model='("preview-mainimage", "products", new[] { Model.ExistingMainImage })' />
+          </div>
+          <div>
+            <label class="block"><span class="label">İkinci şəkil (kartın üzərinə gələndə)</span><input type="file" name="HoverImage" accept="image/*" data-preview="preview-hoverimage" class="file-input"></label>
+            <span asp-validation-for="HoverImage" class="field-error block"></span>
+            <partial name="_ImagePreview" model='("preview-hoverimage", "products", new[] { Model.ExistingHoverImage })' />
+          </div>
+        </div>
+        <div>
+          <label class="block"><span class="label">Əlavə şəkillər (bir neçə fayl@(isNew ? "" : "; yeni seçim köhnələri əvəz edir"))</span><input type="file" name="Images" accept="image/*" multiple data-preview="preview-images" class="file-input"></label>
+          <span asp-validation-for="Images" class="field-error block"></span>
+          <partial name="_ImagePreview" model='("preview-images", "products", Model.ExistingImages.Cast<string?>().ToArray())' />
+        </div>
+        <p class="text-xs text-muted">Hər şəkil ən çox 2 MB.</p>
+      </section>
+    </div>
+
+    <div class="space-y-6">
+      <section class="card space-y-4 p-6">
+        <h2 class="font-bold">Əsas</h2>
+        <label class="block"><span class="label">SKU</span><input type="text" name="Sku" value="@Model.Sku" required maxlength="40" class="input"></label>
+        <span asp-validation-for="Sku" class="field-error block"></span>
+        <label class="block"><span class="label">Slug (URL)</span><input type="text" name="Slug" value="@Model.Slug" placeholder="avtomatik" class="input"></label>
+        <span asp-validation-for="Slug" class="field-error block"></span>
+        <label class="block"><span class="label">Brend</span>
+          <select name="BrandId" required class="input">
+            <option value="">Seçin…</option>
+            @foreach (var b in Model.Brands)
+            {
+              <option value="@b.Id" selected="@(Model.BrandId == b.Id)">@b.Name</option>
+            }
+          </select>
+        </label>
+        <span asp-validation-for="BrandId" class="field-error block"></span>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block"><span class="label">Cins</span>
+            <select name="Gender" class="input">
+              @foreach (var g in Ui.Genders)
+              {
+                <option value="@g.Key" selected="@(Model.Gender == g.Key)">@g.Value</option>
+              }
+            </select>
+          </label>
+          <label class="block"><span class="label">Kateqoriya</span>
+            <select name="CategoryId" required class="input">
+              @foreach (var c in Model.Categories)
+              {
+                <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+              }
+            </select>
+          </label>
+        </div>
+        <span asp-validation-for="CategoryId" class="field-error block"></span>
+        <label class="block"><span class="label">İstehsal ölkəsi</span>
+          <select name="Origin" class="input">
+            @foreach (var o in Ui.Origins)
+            {
+              <option value="@o.Key" selected="@(Model.Origin == o.Key)">@o.Value</option>
+            }
+          </select>
+        </label>
+      </section>
+      <section class="card space-y-4 p-6">
+        <h2 class="font-bold">Qiymət və endirim</h2>
+        <label class="block"><span class="label">Qiymət (₼)</span><input type="number" name="Price" value="@(Model.Price.HasValue ? Ui.Number(Model.Price.Value) : "")" min="0" required step="0.01" class="input"></label>
+        <span asp-validation-for="Price" class="field-error block"></span>
+        <label class="block"><span class="label">Köhnə qiymət (endirim üçün)</span><input type="number" name="OldPrice" value="@(Model.OldPrice.HasValue ? Ui.Number(Model.OldPrice.Value) : "")" min="0" step="0.01" class="input"></label>
+        <span asp-validation-for="OldPrice" class="field-error block"></span>
+      </section>
+      <section class="card space-y-4 p-6">
+        <h2 class="font-bold">Rənglər</h2>
+        <div class="flex flex-wrap gap-2.5">
+          @foreach (var c in Model.Colors)
+          {
+            <label class="relative" title="@c.Name"><input type="checkbox" name="ColorIds" value="@c.Id" checked="@Model.ColorIds.Contains(c.Id)" aria-label="@c.Name" class="choice sr-only"><span class="swatch h-9 w-9" style="background:@c.Hex"></span></label>
+          }
+        </div>
+        <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" class="h-4 w-4 accent-navy"> Aktiv (saytda görünür)
+          <input type="hidden" name="IsActive" value="false">
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" name="IsFeatured" value="true" checked="@Model.IsFeatured" class="h-4 w-4 accent-navy"> Ana səhifədə seçilmiş
+          <input type="hidden" name="IsFeatured" value="false">
+        </label>
+      </section>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,153 @@
+@model ShopVM
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Description"] = "Kişi və qadın üçün idman və klassik ayaqqabı kolleksiyası. Ölçü, rəng və qiymətə görə seçin, WhatsApp ilə sifariş edin.";
+    var f = Model.Filter;
+    var crumbs = new List<(string, string?)> { (Model.Title, null) };
+    string sort = f.Sort ?? "new";
+}
+<partial name="_Breadcrumb" model="crumbs" />
+<div class="container-x py-8">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+    <div>
+      <h1 class="display-lg">@Model.Title</h1>
+      <p class="mt-1 text-sm text-muted">@Model.Total məhsul@(string.IsNullOrWhiteSpace(f.Q) ? "" : $" · “{f.Q}” üzrə axtarış")</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <!-- form="filter-form": sıralama da eyni GET formasına daxildir -->
+      <label class="inline-flex items-center gap-2 text-sm">
+        <span class="text-muted">Sırala</span>
+        <select name="sort" form="filter-form" data-auto-submit class="h-10 rounded-full border border-line bg-white px-4 font-semibold outline-none focus:border-navy">
+          <option value="new" selected="@(sort == "new")">Ən yenilər</option>
+          <option value="popular" selected="@(sort == "popular")">Populyar</option>
+          <option value="price-asc" selected="@(sort == "price-asc")">Qiymət: artan</option>
+          <option value="price-desc" selected="@(sort == "price-desc")">Qiymət: azalan</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="grid gap-10 lg:grid-cols-[260px_1fr]">
+    <div>
+      <button type="button" data-filter-open aria-controls="filter-panel" aria-expanded="false" class="btn btn-outline h-10 w-full px-5 lg:hidden"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg> Filtrlər</button>
+
+      <!-- FİLTR FORMASI: desktopda sol sütun, mobildə aşağıdan açılan panel -->
+      <aside id="filter-panel" data-filter-panel aria-label="Filtrlər" class="fixed inset-0 z-50 hidden data-open:block lg:static lg:z-auto lg:block">
+        <div data-filter-close class="absolute inset-0 bg-ink/40 lg:hidden"></div>
+        <form id="filter-form" action="~/shop" method="get" class="absolute inset-x-0 bottom-0 max-h-[88vh] animate-fade-up overflow-auto rounded-t-3xl bg-white p-6 lg:static lg:max-h-none lg:animate-none lg:overflow-visible lg:rounded-none lg:p-0">
+          @if (!string.IsNullOrWhiteSpace(f.Q))
+          {
+            <input type="hidden" name="q" value="@f.Q">
+          }
+
+          <div class="mb-6 flex items-center justify-between lg:hidden">
+            <h2 class="text-lg font-bold">Filtrlər</h2>
+            <button type="button" data-filter-close aria-label="Bağla" class="cursor-pointer rounded-full p-2 hover:bg-mist"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-x"></use></svg></button>
+          </div>
+
+          <div class="space-y-8">
+            <fieldset>
+              <legend class="label mb-3">Cins</legend>
+              <div class="flex flex-wrap gap-2">
+                <label class="relative"><input type="radio" name="gender" value="" checked="@string.IsNullOrEmpty(f.Gender)" class="choice sr-only"><span class="chip px-4">Hamısı</span></label>
+                @foreach (var c in Model.GenderCategories)
+                {
+                  <label class="relative"><input type="radio" name="gender" value="@c.FilterValue" checked="@(f.Gender == c.FilterValue)" class="choice sr-only"><span class="chip px-4">@c.Name</span></label>
+                }
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="label mb-3">Kateqoriya</legend>
+              <div class="flex flex-wrap gap-2">
+                <label class="relative"><input type="radio" name="style" value="" checked="@string.IsNullOrEmpty(f.Style)" class="choice sr-only"><span class="chip px-4">Hamısı</span></label>
+                @foreach (var c in Model.StyleCategories)
+                {
+                  <label class="relative"><input type="radio" name="style" value="@c.FilterValue" checked="@(f.Style == c.FilterValue)" class="choice sr-only"><span class="chip px-4">@c.Name</span></label>
+                }
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="label mb-3">Ölçü (EU)</legend>
+              <div class="grid grid-cols-6 gap-1.5">
+                @foreach (var size in Model.Sizes)
+                {
+                  <label class="relative"><input type="checkbox" name="size" value="@size.Eu" checked="@f.Size.Contains(size.Eu)" class="choice sr-only"><span class="chip w-full">@size.Eu</span></label>
+                }
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="label mb-3">Rəng</legend>
+              <div class="flex flex-wrap gap-2.5">
+                @foreach (var color in Model.Colors)
+                {
+                  <label class="relative" title="@color.Name"><input type="checkbox" name="color" value="@color.Key" checked="@f.Color.Contains(color.Key)" aria-label="@color.Name" class="choice sr-only"><span class="swatch h-9 w-9" style="background:@color.Hex"></span></label>
+                }
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="label mb-3">Qiymət (₼)</legend>
+              <div class="flex items-center gap-2">
+                <input type="number" name="min" min="0" value="@(f.Min.HasValue ? Ui.Number(f.Min.Value) : "")" inputmode="numeric" aria-label="Min" placeholder="Min" class="input h-10">
+                <span aria-hidden="true">—</span>
+                <input type="number" name="max" min="0" value="@(f.Max.HasValue ? Ui.Number(f.Max.Value) : "")" inputmode="numeric" aria-label="Maks" placeholder="Maks" class="input h-10">
+              </div>
+            </fieldset>
+            <label class="flex cursor-pointer items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" name="sale" value="1" checked="@(f.Sale == 1)" class="h-5 w-5 accent-navy">
+              Yalnız endirimlilər
+            </label>
+            <a href="~/shop" class="inline-block text-sm font-semibold underline underline-offset-4">Sıfırla</a>
+          </div>
+
+          <button type="submit" class="btn btn-dark sticky bottom-0 mt-8 w-full cursor-pointer lg:static">Nəticələri göstər</button>
+        </form>
+      </aside>
+    </div>
+
+    <div>
+      @if (Model.Products.Count == 0)
+      {
+        <p class="py-24 text-center text-muted">Seçimlərə uyğun məhsul tapılmadı.</p>
+      }
+      else
+      {
+        <ul class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+          @foreach (var product in Model.Products)
+          {
+            <partial name="_ProductCard" model="product" />
+          }
+        </ul>
+      }
+
+      @if (Model.TotalPages > 1)
+      {
+        <!-- SƏHİFƏLƏMƏ (aktiv filtrlər saxlanılır) -->
+        <nav aria-label="Səhifələr" class="mt-14 flex items-center justify-center gap-1.5">
+          @if (f.Page > 1)
+          {
+            <a href="@Ui.WithQuery(Context.Request, "page", (f.Page - 1).ToString())" rel="prev" class="grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm font-semibold transition hover:bg-mist">Əvvəlki</a>
+          }
+          @foreach (var p in Ui.PageList(f.Page, Model.TotalPages))
+          {
+            if (p == null)
+            {
+              <span class="px-1 text-muted">…</span>
+            }
+            else if (p == f.Page)
+            {
+              <a href="@Ui.WithQuery(Context.Request, "page", p.ToString())" aria-current="page" class="grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm font-semibold transition bg-ink text-white">@p</a>
+            }
+            else
+            {
+              <a href="@Ui.WithQuery(Context.Request, "page", p.ToString())" class="grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm font-semibold transition hover:bg-mist">@p</a>
+            }
+          }
+          @if (f.Page < Model.TotalPages)
+          {
+            <a href="@Ui.WithQuery(Context.Request, "page", (f.Page + 1).ToString())" rel="next" class="grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm font-semibold transition hover:bg-mist">Növbəti</a>
+          }
+        </nav>
+      }
+    </div>
+  </div>
+</div>

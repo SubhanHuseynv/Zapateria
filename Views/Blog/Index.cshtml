@@ -1,0 +1,39 @@
+@model BlogListVM
+@{
+    ViewData["Title"] = "Blog";
+    var crumbs = new List<(string, string?)> { ("Blog", null) };
+}
+<partial name="_Breadcrumb" model="crumbs" />
+<section class="container-x py-12">
+  <h1 class="display-lg">Blog</h1>
+  <p class="mt-3 text-muted">Ayaqqabı mədəniyyəti, qulluq və üslub haqqında</p>
+  @if (Model.Blogs.Count == 0)
+  {
+    <p class="py-24 text-center text-muted">Hələ yazı yoxdur.</p>
+  }
+  else
+  {
+    <ul class="mt-12 grid gap-10 md:grid-cols-3">
+      @foreach (var blog in Model.Blogs)
+      {
+        <partial name="_BlogCard" model="blog" />
+      }
+    </ul>
+  }
+  @if (Model.TotalPages > 1)
+  {
+    <nav aria-label="Səhifələr" class="mt-14 flex items-center justify-center gap-1.5">
+      @for (int i = 1; i <= Model.TotalPages; i++)
+      {
+        if (i == Model.Page)
+        {
+          <a href="~/blog?page=@i" aria-current="page" class="grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm font-semibold transition bg-ink text-white">@i</a>
+        }
+        else
+        {
+          <a href="~/blog?page=@i" class="grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm font-semibold transition hover:bg-mist">@i</a>
+        }
+      }
+    </nav>
+  }
+</section>

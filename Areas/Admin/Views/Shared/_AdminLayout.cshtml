@@ -1,0 +1,63 @@
+@{
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string? Current(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] · Zapatería Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="~/assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="~/assets/css/style.css" asp-append-version="true">
+  <script src="~/assets/js/main.js" asp-append-version="true" defer></script>
+</head>
+<body class="min-h-screen bg-mist font-sans">
+<div class="flex min-h-screen flex-col lg:flex-row">
+
+  <aside class="bg-ink text-white lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col">
+    <div class="flex items-center justify-between p-5 lg:block">
+      <p class="text-base font-extrabold uppercase tracking-[0.25em]">Zapatería</p>
+      <p class="text-[11px] text-white/50 lg:mt-1">Admin panel</p>
+    </div>
+    <nav aria-label="Admin naviqasiya" class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-x-visible lg:overflow-y-auto">
+      <a asp-area="Admin" asp-controller="Home" asp-action="Index" aria-current="@Current("Home")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-chart-column"></use></svg> Statistika</a>
+      <a asp-area="Admin" asp-controller="Product" asp-action="Index" aria-current="@Current("Product")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-package"></use></svg> Məhsullar</a>
+      <a asp-area="Admin" asp-controller="Category" asp-action="Index" aria-current="@Current("Category")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-tags"></use></svg> Kateqoriyalar</a>
+      <a asp-area="Admin" asp-controller="Brand" asp-action="Index" aria-current="@Current("Brand")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-award"></use></svg> Brendlər</a>
+      <a asp-area="Admin" asp-controller="Color" asp-action="Index" aria-current="@Current("Color")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-palette"></use></svg> Rənglər</a>
+      <a asp-area="Admin" asp-controller="Size" asp-action="Index" aria-current="@Current("Size")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-ruler"></use></svg> Ölçülər</a>
+      <a asp-area="Admin" asp-controller="Material" asp-action="Index" aria-current="@Current("Material")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-layers"></use></svg> Materiallar</a>
+      <a asp-area="Admin" asp-controller="Slide" asp-action="Index" aria-current="@Current("Slide")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-images"></use></svg> Slaydlar</a>
+      <a asp-area="Admin" asp-controller="Blog" asp-action="Index" aria-current="@Current("Blog")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-newspaper"></use></svg> Bloqlar</a>
+      <a asp-area="Admin" asp-controller="Faq" asp-action="Index" aria-current="@Current("Faq")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-circle-help"></use></svg> FAQ</a>
+      <a asp-area="Admin" asp-controller="Value" asp-action="Index" aria-current="@Current("Value")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-gem"></use></svg> Dəyərlər</a>
+      <a asp-area="Admin" asp-controller="Setting" asp-action="Index" aria-current="@Current("Setting")" class="admin-link"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-settings"></use></svg> Parametrlər</a>
+    </nav>
+    <div class="flex gap-1 border-t border-white/10 p-3 lg:block lg:space-y-1">
+      <a href="~/" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-external-link"></use></svg> Sayta bax</a>
+      <a asp-area="Admin" asp-controller="Account" asp-action="ChangePassword" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-settings"></use></svg> Parolu dəyiş</a>
+      <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
+        <button type="submit" class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-log-out"></use></svg> Çıxış</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="min-w-0 flex-1 p-4 sm:p-8 lg:ml-60">
+    @if (TempData["Success"] is string success)
+    {
+      <div role="status" class="admin-alert admin-alert-success">@success</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+      <div role="alert" class="admin-alert admin-alert-danger">@error</div>
+    }
+    @RenderBody()
+  </main>
+</div>
+
+@RenderSection("AfterMain", required: false)
+<partial name="_AdminIcons" />
+</body>
+</html>

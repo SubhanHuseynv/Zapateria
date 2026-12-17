@@ -1,0 +1,43 @@
+@model Slide
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni slayd" : Model.Title;
+}
+<partial name="_PageHeader" model='((string)ViewData["Title"]!, "Slaydlar (hero)", "Slide", (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post" enctype="multipart/form-data">
+  <div class="card max-w-2xl space-y-4 p-6">
+    <label class="block"><span class="label">Üst yazı</span><input type="text" name="Eyebrow" value="@Model.Eyebrow" maxlength="80" class="input"></label>
+    <label class="block"><span class="label">Başlıq</span><input type="text" name="Title" value="@Model.Title" required maxlength="60" class="input"></label>
+    <span asp-validation-for="Title" class="field-error block"></span>
+    <label class="block"><span class="label">Başlığın dili</span>
+      <select name="TitleLang" class="input">
+        <option value="az" selected="@(Model.TitleLang != "es")">Azərbaycan</option>
+        <option value="es" selected="@(Model.TitleLang == "es")">İspan</option>
+      </select>
+    </label>
+    <label class="block"><span class="label">Mətn</span><textarea name="Text" rows="3" class="input h-auto py-3">@Model.Text</textarea></label>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block"><span class="label">1-ci düymə: mətn</span><input type="text" name="Button1Text" value="@Model.Button1Text" class="input"></label>
+      <div>
+        <label class="block"><span class="label">1-ci düymə: link</span><input type="text" name="Button1Url" value="@Model.Button1Url" placeholder="/shop" class="input"></label>
+        <span asp-validation-for="Button1Url" class="field-error block"></span>
+      </div>
+      <label class="block"><span class="label">2-ci düymə: mətn</span><input type="text" name="Button2Text" value="@Model.Button2Text" class="input"></label>
+      <div>
+        <label class="block"><span class="label">2-ci düymə: link</span><input type="text" name="Button2Url" value="@Model.Button2Url" placeholder="/shop?sort=popular" class="input"></label>
+        <span asp-validation-for="Button2Url" class="field-error block"></span>
+      </div>
+    </div>
+    <div>
+      <label class="block"><span class="label">Şəkil (5:4, ən azı 1200 px, ən çox 4 MB)</span><input type="file" name="image" accept="image/*" data-preview="preview-image" class="file-input"></label>
+      <span asp-validation-for="Image" class="field-error block"></span>
+      <partial name="_ImagePreview" model='("preview-image", "slides", new[] { Model.Image })' />
+    </div>
+    <label class="block"><span class="label">Sıra</span><input type="number" name="DisplayOrder" value="@Model.DisplayOrder" min="0" class="input"></label>
+    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" class="h-4 w-4 accent-navy"> Aktiv
+      <input type="hidden" name="IsActive" value="false">
+    </label>
+  </div>
+</form>

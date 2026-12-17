@@ -1,0 +1,18 @@
+@model (string Title, string? BackText, string? BackController, string? CreateText, bool SaveButton)
+@if (Model.BackController != null)
+{
+  <a asp-area="Admin" asp-controller="@Model.BackController" asp-action="Index" class="mb-4 inline-flex items-center gap-2 text-sm font-semibold"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-arrow-left"></use></svg> @Model.BackText</a>
+}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-extrabold tracking-tight">@Model.Title</h1>
+  <div class="flex flex-wrap gap-2">
+    @if (Model.CreateText != null)
+    {
+      <a asp-action="Create" class="btn btn-dark h-10 px-4"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-plus"></use></svg> @Model.CreateText</a>
+    }
+    @if (Model.SaveButton)
+    {
+      <button type="submit" form="main-form" class="btn btn-dark h-10 cursor-pointer px-6">Yadda saxla</button>
+    }
+  </div>
+</div>

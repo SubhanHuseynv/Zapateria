@@ -1,0 +1,47 @@
+@model Dictionary<string, string>
+@{
+    ViewData["Title"] = "Parametrlər";
+}
+<partial name="_PageHeader" model='("Parametrlər", (string?)null, (string?)null, (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="Index" method="post">
+  <div class="grid gap-6 xl:grid-cols-2">
+    <section class="card space-y-4 p-6">
+      <h2 class="font-bold">Ümumi</h2>
+      <label class="block"><span class="label">Saytın adı</span><input type="text" name="SiteName" value="@Model["SiteName"]" required class="input"></label>
+      @Html.ValidationMessage("SiteName", null, new { @class = "field-error block" })
+      <label class="block"><span class="label">Üst zolaq mətni</span><input type="text" name="TopbarText" value="@Model["TopbarText"]" class="input"></label>
+      <label class="block"><span class="label">Footer haqqında mətni</span><textarea name="FooterText" rows="2" class="input h-auto py-3">@Model["FooterText"]</textarea></label>
+    </section>
+    <section class="card space-y-4 p-6">
+      <h2 class="font-bold">Əlaqə və WhatsApp</h2>
+      <label class="block"><span class="label">WhatsApp nömrəsi (yalnız rəqəm, 994…)</span><input type="text" name="WhatsAppNumber" value="@Model["WhatsAppNumber"]" required pattern="[0-9]{10,15}" inputmode="numeric" class="input"></label>
+      @Html.ValidationMessage("WhatsAppNumber", null, new { @class = "field-error block" })
+      <label class="block"><span class="label">Telefon (görünən)</span><input type="tel" name="Phone" value="@Model["Phone"]" class="input"></label>
+      <label class="block"><span class="label">E-poçt</span><input type="email" name="Email" value="@Model["Email"]" class="input"></label>
+      <label class="block"><span class="label">İş saatları</span><input type="text" name="WorkingHours" value="@Model["WorkingHours"]" class="input"></label>
+    </section>
+    <section class="card space-y-4 p-6">
+      <h2 class="font-bold">Sosial şəbəkələr</h2>
+      <label class="block"><span class="label">Facebook</span><input type="url" name="FacebookUrl" value="@Model["FacebookUrl"]" class="input"></label>
+      @Html.ValidationMessage("FacebookUrl", null, new { @class = "field-error block" })
+      <label class="block"><span class="label">YouTube</span><input type="url" name="YoutubeUrl" value="@Model["YoutubeUrl"]" class="input"></label>
+      @Html.ValidationMessage("YoutubeUrl", null, new { @class = "field-error block" })
+      <label class="block"><span class="label">Instagram mətni</span><input type="text" name="InstagramText" value="@Model["InstagramText"]" class="input"></label>
+    </section>
+    <section class="card space-y-4 p-6">
+      <h2 class="font-bold">Promo banner (ana səhifə)</h2>
+      <label class="block"><span class="label">Üst yazı</span><input type="text" name="PromoEyebrow" value="@Model["PromoEyebrow"]" class="input"></label>
+      <label class="block"><span class="label">Başlıq (boş qalsa banner gizlənir)</span><input type="text" name="PromoTitle" value="@Model["PromoTitle"]" class="input"></label>
+      <label class="block"><span class="label">Mətn</span><textarea name="PromoText" rows="2" class="input h-auto py-3">@Model["PromoText"]</textarea></label>
+      <label class="block"><span class="label">Düymə mətni</span><input type="text" name="PromoButtonText" value="@Model["PromoButtonText"]" class="input"></label>
+      <label class="block"><span class="label">Düymə linki</span><input type="text" name="PromoButtonUrl" value="@Model["PromoButtonUrl"]" class="input"></label>
+      @Html.ValidationMessage("PromoButtonUrl", null, new { @class = "field-error block" })
+    </section>
+    <section class="card space-y-4 p-6">
+      <h2 class="font-bold">SEO</h2>
+      <label class="block"><span class="label">Meta title</span><input type="text" name="MetaTitle" value="@Model["MetaTitle"]" class="input"></label>
+      <label class="block"><span class="label">Meta description</span><textarea name="MetaDescription" rows="3" class="input h-auto py-3">@Model["MetaDescription"]</textarea></label>
+    </section>
+  </div>
+</form>

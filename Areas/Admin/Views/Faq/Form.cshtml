@@ -1,0 +1,22 @@
+@model Faq
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni sual" : Model.Question;
+}
+<partial name="_PageHeader" model='((string)ViewData["Title"]!, "FAQ", "Faq", (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post">
+  <div class="card max-w-2xl space-y-4 p-6">
+    <label class="block"><span class="label">Sual</span><input type="text" name="Question" value="@Model.Question" required maxlength="200" class="input"></label>
+    <span asp-validation-for="Question" class="field-error block"></span>
+    <label class="block"><span class="label">Cavab</span><textarea name="Answer" rows="5" required maxlength="1500" class="input h-auto py-3">@Model.Answer</textarea></label>
+    <span asp-validation-for="Answer" class="field-error block"></span>
+    <label class="block"><span class="label">Slug (link üçün: /faq#slug)</span><input type="text" name="Slug" value="@Model.Slug" placeholder="avtomatik" pattern="[a-z0-9-]+" maxlength="60" class="input"></label>
+    <span asp-validation-for="Slug" class="field-error block"></span>
+    <label class="block"><span class="label">Sıra</span><input type="number" name="DisplayOrder" value="@Model.DisplayOrder" min="0" class="input"></label>
+    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" class="h-4 w-4 accent-navy"> Saytda göstərilir
+      <input type="hidden" name="IsActive" value="false">
+    </label>
+  </div>
+</form>

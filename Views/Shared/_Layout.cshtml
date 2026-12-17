@@ -1,0 +1,171 @@
+@inject ILayoutService LayoutService
+@{
+    var s = await LayoutService.GetSettingAsync();
+    string siteName = s["SiteName"];
+    string title = ViewData["Title"] is string t && t.Length > 0 ? $"{t} | {siteName}" : s["MetaTitle"];
+    string description = ViewData["Description"] as string ?? s["MetaDescription"];
+    string whatsapp = s["WhatsAppNumber"];
+    string origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@title</title>
+  <meta name="description" content="@description">
+  <meta name="theme-color" content="#0A1F44">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="@siteName">
+  <meta property="og:title" content="@(ViewData["Title"] ?? s["MetaTitle"])">
+  <meta property="og:description" content="@description">
+  <meta property="og:image" content="@origin/assets/images/og.jpg">
+  <link rel="icon" href="~/assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="~/assets/css/style.css" asp-append-version="true">
+  <script src="~/assets/js/main.js" asp-append-version="true" defer></script>
+</head>
+<!-- data-whatsapp: bütün WhatsApp düymələri nömrəni buradan oxuyur -->
+<body class="min-h-screen font-sans" data-site="shop" data-whatsapp="@whatsapp">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white">Əsas məzmuna keç</a>
+
+<header data-header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md transition-shadow duration-300 data-scrolled:shadow-[0_1px_0_0_var(--color-line)]">
+  @if (!string.IsNullOrWhiteSpace(s["TopbarText"]))
+  {
+    <div class="bg-navy px-4 py-2 text-center text-[11.5px] font-medium tracking-wide text-white">@s["TopbarText"]</div>
+  }
+
+  <div class="container-x flex h-16 items-center gap-3 lg:h-20">
+    <button type="button" data-menu-open aria-label="Menyu" aria-controls="mobile-menu" aria-expanded="false" class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-mist -ml-2 lg:hidden">
+      <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-menu"></use></svg>
+    </button>
+    <a href="~/" aria-label="@siteName — ana səhifə" class="group inline-flex items-baseline gap-1">
+      <span class="text-[19px] font-extrabold uppercase tracking-[0.28em] text-ink sm:text-[21px]">@siteName</span>
+      <span class="h-1.5 w-1.5 rounded-full bg-navy transition-transform duration-500 group-hover:scale-150" aria-hidden="true"></span>
+    </a>
+    <nav aria-label="Əsas naviqasiya" class="hidden flex-1 justify-center gap-5 lg:flex xl:gap-9">
+      <a href="~/shop?gender=men" class="nav-link">Kişi</a>
+      <a href="~/shop?gender=women" class="nav-link">Qadın</a>
+      <a href="~/shop?style=sport" class="nav-link">İdman</a>
+      <a href="~/shop?style=classic" class="nav-link">Klassik</a>
+      <a href="~/shop?sale=1" class="nav-link !text-sale">Endirimlər</a>
+      <a href="~/about" class="nav-link">Haqqımızda</a>
+      <a href="~/blog" class="nav-link">Blog</a>
+      <a href="~/contact" class="nav-link">Əlaqə</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-0.5 lg:ml-0">
+      <button type="button" data-search-toggle aria-label="Axtarış" aria-controls="search-panel" aria-expanded="false" class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-mist">
+        <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-search"></use></svg>
+      </button>
+      <a href="~/wishlist" aria-label="İstək siyahısı" class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-mist">
+        <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-heart"></use></svg>
+        <span data-wishlist-count hidden class="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-navy px-1 text-[10px] font-bold text-white">0</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Axtarış paneli -->
+  <div id="search-panel" data-search-panel hidden class="absolute inset-x-0 top-full animate-fade-in border-t border-line bg-white shadow-soft">
+    <form action="~/shop" method="get" role="search" class="container-x flex items-center gap-3 py-5">
+      <svg class="icon text-muted" width="20" height="20" aria-hidden="true"><use href="#i-search"></use></svg>
+      <label for="site-search" class="sr-only">Axtarış</label>
+      <input id="site-search" type="search" name="q" placeholder="Model, brend və ya SKU axtarın…" class="h-12 min-w-0 flex-1 bg-transparent text-lg outline-none">
+      <button type="button" data-search-close aria-label="Bağla" class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-mist"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </form>
+  </div>
+</header>
+
+<!-- Mobil menyu -->
+<div id="mobile-menu" data-menu inert class="group/menu pointer-events-none fixed inset-0 z-50 data-open:pointer-events-auto lg:hidden">
+  <div data-menu-close class="absolute inset-0 bg-ink/40 opacity-0 transition-opacity duration-300 group-data-open/menu:opacity-100"></div>
+  <nav aria-label="Mobil naviqasiya" class="absolute inset-y-0 left-0 flex w-[86%] max-w-sm -translate-x-full flex-col overflow-y-auto bg-white p-6 transition-transform duration-500 ease-[var(--ease-lux)] group-data-open/menu:translate-x-0">
+    <div class="mb-8 flex items-center justify-between">
+      <a href="~/" aria-label="@siteName — ana səhifə" class="group inline-flex items-baseline gap-1">
+        <span class="text-[19px] font-extrabold uppercase tracking-[0.28em] text-ink sm:text-[21px]">@siteName</span>
+        <span class="h-1.5 w-1.5 rounded-full bg-navy transition-transform duration-500 group-hover:scale-150" aria-hidden="true"></span>
+      </a>
+      <button type="button" data-menu-close aria-label="Bağla" class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-mist"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+    <ul class="space-y-1">
+      <li><a href="~/shop?gender=men" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Kişi</a></li>
+      <li><a href="~/shop?gender=women" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Qadın</a></li>
+      <li><a href="~/shop?style=sport" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">İdman</a></li>
+      <li><a href="~/shop?style=classic" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Klassik</a></li>
+      <li><a href="~/shop?sale=1" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Endirimlər</a></li>
+      <li><a href="~/about" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Haqqımızda</a></li>
+      <li><a href="~/contact" class="block rounded-xl px-3 py-3.5 text-lg font-bold hover:bg-mist">Əlaqə</a></li>
+    </ul>
+    <div class="mt-auto space-y-2 border-t border-line pt-5 text-sm font-semibold">
+      <a href="~/wishlist" class="block py-2">İstək siyahısı</a>
+      <a href="~/blog" class="block py-2">Blog</a>
+    </div>
+  </nav>
+</div>
+
+<main id="main" class="min-h-[60vh]">
+  @RenderBody()
+</main>
+
+<footer class="mt-24 bg-ink text-white">
+  <div class="container-x grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="lg:col-span-2">
+      <a href="~/" aria-label="@siteName — ana səhifə" class="group inline-flex items-baseline gap-1">
+        <span class="text-[19px] font-extrabold uppercase tracking-[0.28em] text-white sm:text-[21px]">@siteName</span>
+        <span class="h-1.5 w-1.5 rounded-full bg-white transition-transform duration-500 group-hover:scale-150" aria-hidden="true"></span>
+      </a>
+      <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/70">@s["FooterText"]</p>
+      <div class="mt-6 flex items-center gap-3">
+        @if (!string.IsNullOrWhiteSpace(s["FacebookUrl"]))
+        {
+          <a href="@s["FacebookUrl"]" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20"><svg class="icon-solid" width="20" height="20" aria-hidden="true"><use href="#i-facebook"></use></svg></a>
+        }
+        @if (!string.IsNullOrWhiteSpace(s["YoutubeUrl"]))
+        {
+          <a href="@s["YoutubeUrl"]" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20"><svg class="icon-solid" width="20" height="20" aria-hidden="true"><use href="#i-youtube"></use></svg></a>
+        }
+        @if (!string.IsNullOrWhiteSpace(s["InstagramText"]))
+        {
+          <span class="text-xs italic text-white/60">@s["InstagramText"]</span>
+        }
+      </div>
+    </div>
+    <div>
+      <p class="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-white/50">Kateqoriyalar</p>
+      <ul class="space-y-2.5">
+        <li><a href="~/shop?gender=men" class="text-sm text-white/80 transition hover:text-white">Kişi</a></li>
+        <li><a href="~/shop?gender=women" class="text-sm text-white/80 transition hover:text-white">Qadın</a></li>
+        <li><a href="~/shop?style=sport" class="text-sm text-white/80 transition hover:text-white">İdman</a></li>
+        <li><a href="~/shop?style=classic" class="text-sm text-white/80 transition hover:text-white">Klassik</a></li>
+        <li><a href="~/shop?sale=1" class="text-sm text-white/80 transition hover:text-white">Endirimlər</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-white/50">Şirkət</p>
+      <ul class="space-y-2.5">
+        <li><a href="~/about" class="text-sm text-white/80 transition hover:text-white">Haqqımızda</a></li>
+        <li><a href="~/blog" class="text-sm text-white/80 transition hover:text-white">Blog</a></li>
+        <li><a href="~/faq" class="text-sm text-white/80 transition hover:text-white">FAQ</a></li>
+        <li><a href="~/privacy" class="text-sm text-white/80 transition hover:text-white">Gizlilik siyasəti</a></li>
+        <li><a href="~/terms" class="text-sm text-white/80 transition hover:text-white">İstifadə şərtləri</a></li>
+      </ul>
+      <p class="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-white/50 mt-8">Əlaqə</p>
+      <a href="@Ui.TelHref(s["Phone"])" class="text-sm text-white/80 transition hover:text-white flex items-center gap-2"><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#i-phone"></use></svg> @s["Phone"]</a>
+      <a href="https://wa.me/@whatsapp" target="_blank" rel="noopener noreferrer" class="text-sm text-white/80 transition hover:text-white mt-2 flex items-center gap-2"><svg class="icon-solid" width="15" height="15" aria-hidden="true"><use href="#i-whatsapp"></use></svg> WhatsApp</a>
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="container-x flex flex-col items-center justify-between gap-4 py-6 text-xs text-white/60 sm:flex-row">
+      <p>© @DateTime.Now.Year @siteName. Bütün hüquqlar qorunur. · @Context.Request.Host.Host</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Üzən WhatsApp düyməsi -->
+<a href="https://wa.me/@whatsapp?text=@Uri.EscapeDataString($"Salam! {siteName} saytından yazıram.")" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-da yaz" class="group fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-soft transition hover:scale-105">
+  <span class="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-25 motion-reduce:hidden" aria-hidden="true"></span>
+  <svg class="icon-solid relative" width="28" height="28" aria-hidden="true"><use href="#i-whatsapp"></use></svg>
+</a>
+
+<partial name="_Icons" />
+</body>
+</html>

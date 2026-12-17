@@ -1,0 +1,45 @@
+@model List<CompanyValue>
+@{
+    ViewData["Title"] = "Dəyərlər";
+    int active = Model.Count(v => v.IsActive);
+}
+<partial name="_PageHeader" model='("Dəyərlər", (string?)null, (string?)null, "Yeni dəyər", false)' />
+<!-- Bölmə başlığı (Settings.ValuesTitle) -->
+<form asp-action="Title" method="post" class="card mb-6 p-6">
+  <label for="values-title" class="label">Bölmə başlığı (Haqqımızda səhifəsində)</label>
+  <div class="flex items-center gap-3">
+    <input id="values-title" type="text" name="ValuesTitle" value="@ViewBag.ValuesTitle" required maxlength="80" class="input min-w-0 flex-1">
+    <button type="submit" class="btn btn-dark h-10 shrink-0 cursor-pointer px-6">Yadda saxla</button>
+  </div>
+</form>
+@if (active == 0)
+{
+  <p class="mb-4 text-sm text-muted">Aktiv dəyər yoxdur: “Haqqımızda” səhifəsində bu bölmə göstərilmir.</p>
+}
+else if (active % 3 != 0)
+{
+  <p class="mb-4 text-sm text-muted">Saytdakı şəbəkə 3 sütunludur: @active aktiv dəyərlə son sıra yarımçıq qalacaq.</p>
+}
+<div class="card relative overflow-x-auto">
+  <table class="w-full min-w-[480px] text-sm">
+    <thead class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
+      <tr>
+        <th scope="col" class="p-3">Dəyər</th>
+        <th scope="col" class="p-3">Sıra</th>
+        <th scope="col" class="p-3">Status</th>
+        <th scope="col" class="p-3"><span class="sr-only">Əməliyyatlar</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var v in Model)
+      {
+        <tr class="border-b border-line/60 last:border-0 hover:bg-mist/50">
+          <td class="p-3"><a asp-action="Edit" asp-route-id="@v.Id" class="font-semibold hover:underline">@v.Title</a></td>
+          <td class="p-3">@v.DisplayOrder</td>
+          <td class="p-3"><partial name="_StatusBadge" model='(v.IsActive, "Aktiv", "Deaktiv")' /></td>
+          <partial name="_RowActions" model="(v.Id, v.Title, true)" />
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

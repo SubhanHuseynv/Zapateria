@@ -1,0 +1,19 @@
+@model CompanyValue
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni dəyər" : Model.Title;
+}
+<partial name="_PageHeader" model='((string)ViewData["Title"]!, "Dəyərlər", "Value", (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post">
+  <div class="card max-w-2xl space-y-4 p-6">
+    <label class="block"><span class="label">Dəyər</span><input type="text" name="Title" value="@Model.Title" required maxlength="80" class="input"></label>
+    <span asp-validation-for="Title" class="field-error block"></span>
+    <label class="block"><span class="label">Sıra</span><input type="number" name="DisplayOrder" value="@Model.DisplayOrder" min="0" class="input"></label>
+    <p class="text-xs text-muted">Saytdakı nömrə (01, 02, 03…) sıraya görə avtomatik yazılır.</p>
+    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" class="h-4 w-4 accent-navy"> Saytda göstərilir
+      <input type="hidden" name="IsActive" value="false">
+    </label>
+  </div>
+</form>

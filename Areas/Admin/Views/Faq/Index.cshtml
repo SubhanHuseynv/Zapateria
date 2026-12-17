@@ -1,0 +1,30 @@
+@model List<Faq>
+@{
+    ViewData["Title"] = "FAQ";
+}
+<partial name="_PageHeader" model='("FAQ", (string?)null, (string?)null, "Yeni sual", false)' />
+<div class="card relative overflow-x-auto">
+  <table class="w-full min-w-[640px] text-sm">
+    <thead class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
+      <tr>
+        <th scope="col" class="p-3">Sual</th>
+        <th scope="col" class="p-3">Slug</th>
+        <th scope="col" class="p-3">Sıra</th>
+        <th scope="col" class="p-3">Status</th>
+        <th scope="col" class="p-3"><span class="sr-only">Əməliyyatlar</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var f in Model)
+      {
+        <tr class="border-b border-line/60 last:border-0 hover:bg-mist/50">
+          <td class="p-3"><a asp-action="Edit" asp-route-id="@f.Id" class="font-semibold hover:underline">@f.Question</a></td>
+          <td class="p-3 text-muted">@f.Slug</td>
+          <td class="p-3">@f.DisplayOrder</td>
+          <td class="p-3"><partial name="_StatusBadge" model='(f.IsActive, "Aktiv", "Deaktiv")' /></td>
+          <partial name="_RowActions" model="(f.Id, f.Question, true)" />
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

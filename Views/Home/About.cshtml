@@ -1,0 +1,42 @@
+@model AboutVM
+@{
+    ViewData["Title"] = "Haqqımızda";
+    var crumbs = new List<(string, string?)> { ("Haqqımızda", null) };
+}
+<partial name="_Breadcrumb" model="crumbs" />
+<section class="container-x grid items-center gap-12 py-12 lg:grid-cols-2 lg:py-20">
+  <div class="animate-fade-up">
+    <p class="eyebrow">Haqqımızda</p>
+    <h1 lang="es" class="display-hero mt-4">Cada paso, una historia.</h1>
+    <p class="mt-6 text-lg leading-relaxed text-muted">Zapatería 2026-cı ildə yalnız bir məqsədlə yaradılıb: Azərbaycana Avropanın ən yaxşı ayaqqabı emalatxanalarının keyfiyyətini gətirmək. Kolleksiyamızdakı hər cüt Avropada istehsal olunur və şəxsən seçilir.</p>
+    <dl class="mt-10 grid grid-cols-2 gap-6 border-t border-line pt-8">
+      <div><dt class="text-xs uppercase tracking-[0.2em] text-muted">Təsis ili</dt><dd class="mt-1 text-3xl font-extrabold">2026</dd></div>
+      <div><dt class="text-xs uppercase tracking-[0.2em] text-muted">Təsisçi</dt><dd class="mt-1 text-3xl font-extrabold">Ulu Yusif</dd></div>
+    </dl>
+  </div>
+  <div class="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-soft">
+    <img src="~/assets/images/about.jpg" alt="Zapatería" class="absolute inset-0 h-full w-full object-cover">
+  </div>
+</section>
+<section class="bg-navy py-20 text-white">
+  <div class="container-x max-w-3xl text-center">
+    <p class="text-[11px] font-semibold uppercase tracking-[0.3em] text-white/60">Təsisçi</p>
+    <blockquote class="mt-6 text-2xl font-bold leading-snug sm:text-3xl">“Ulu Yusif adının haqqını verərək, çox yüksək təbəqənin nümayəndəsidir — təcrübəyə ehtiyacı yoxdur.”</blockquote>
+    <p class="mt-6 font-semibold">— Ulu Yusif</p>
+  </div>
+</section>
+@if (Model.Values.Count > 0)
+{
+  <section class="container-x py-20">
+    <h2 class="h-section text-center">@Model.ValuesTitle</h2>
+    <ul class="mt-10 grid gap-6 sm:grid-cols-3">
+      @for (int i = 0; i < Model.Values.Count; i++)
+      {
+        <li class="card p-8 text-center">
+          <span class="text-sm font-bold text-navy">@((i + 1).ToString("00"))</span>
+          <p class="mt-3 text-lg font-bold">@Model.Values[i].Title</p>
+        </li>
+      }
+    </ul>
+  </section>
+}

@@ -1,0 +1,18 @@
+@model IList<(string Text, string? Url)>
+<nav aria-label="Breadcrumb" class="container-x pt-6 text-[13px] text-muted">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    <li class="flex items-center gap-1.5"><a href="~/" class="hover:text-ink">Ana səhifə</a> <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"></use></svg></li>
+    @for (int i = 0; i < Model.Count; i++)
+    {
+      var item = Model[i];
+      if (i < Model.Count - 1 && item.Url != null)
+      {
+        <li class="flex items-center gap-1.5"><a href="@item.Url" class="hover:text-ink">@item.Text</a> <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-chevron-right"></use></svg></li>
+      }
+      else
+      {
+        <li><span aria-current="page" class="font-medium text-ink">@item.Text</span></li>
+      }
+    }
+  </ol>
+</nav>

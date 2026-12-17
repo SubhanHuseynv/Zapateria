@@ -1,0 +1,13 @@
+@model Size
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni ölçü" : $"EU {Model.Eu}";
+}
+<partial name="_PageHeader" model='((string)ViewData["Title"]!, "Ölçülər", "Size", (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post">
+  <div class="card max-w-2xl space-y-4 p-6">
+    <label class="block"><span class="label">EU</span><input type="number" name="Eu" value="@Model.Eu" min="30" required max="50" class="input"></label>
+    <span asp-validation-for="Eu" class="field-error block"></span>
+  </div>
+</form>

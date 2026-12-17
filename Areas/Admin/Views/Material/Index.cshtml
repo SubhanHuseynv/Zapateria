@@ -1,0 +1,112 @@
+@model Material
+@{
+    ViewData["Title"] = "Materiallar";
+    var materials = (List<Material>)ViewBag.Materials;
+    string status = ViewBag.Status as string ?? "";
+    bool openDialog = ViewBag.OpenDialog is true;
+}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-extrabold tracking-tight">Materiallar (@ViewBag.Total)</h1>
+  <div class="flex flex-wrap gap-2">
+    <button type="button" data-material-new class="btn btn-dark h-10 cursor-pointer px-4"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-plus"></use></svg> Yeni material</button>
+  </div>
+</div>
+<form asp-action="Index" method="get" role="search" class="mb-4 flex flex-wrap gap-2">
+  <input type="search" name="q" value="@ViewBag.Q" aria-label="Materialı ada görə axtar" placeholder="Ada görə axtar…" autocomplete="off" class="input h-10 max-w-xs bg-white">
+  <label class="relative"><input type="radio" name="status" value="" checked="@(status == "")" data-auto-submit class="choice sr-only"><span class="chip px-4">Hamısı</span></label>
+  <label class="relative"><input type="radio" name="status" value="active" checked="@(status == "active")" data-auto-submit class="choice sr-only"><span class="chip px-4">Aktiv</span></label>
+  <label class="relative"><input type="radio" name="status" value="inactive" checked="@(status == "inactive")" data-auto-submit class="choice sr-only"><span class="chip px-4">Deaktiv</span></label>
+</form>
+<div class="card relative overflow-x-auto">
+  <table class="w-full min-w-[640px] text-sm">
+    <thead class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
+      <tr>
+        <th scope="col" class="p-3">Ad</th>
+        <th scope="col" class="p-3">Təsvir</th>
+        <th scope="col" class="p-3">Status</th>
+        <th scope="col" class="p-3"><span class="sr-only">Əməliyyatlar</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (materials.Count == 0)
+      {
+        <tr><td colspan="4" class="p-3 py-10 text-center text-muted">Axtarışa uyğun material tapılmadı.</td></tr>
+      }
+      @foreach (var m in materials)
+      {
+        <tr class="border-b border-line/60 last:border-0 hover:bg-mist/50 @(m.IsActive ? "" : "text-muted")">
+          <td class="p-3">
+            <button type="button" data-material-edit data-id="@m.Id" data-name="@m.Name" data-description="@m.Description" data-active="@(m.IsActive ? "true" : "false")" class="cursor-pointer text-left font-semibold hover:underline">@m.Name</button>
+          </td>
+          <td class="p-3 text-muted">@(string.IsNullOrEmpty(m.Description) ? "—" : m.Description)</td>
+          <td class="p-3"><partial name="_StatusBadge" model='(m.IsActive, "Aktiv", "Deaktiv")' /></td>
+          <td class="whitespace-nowrap p-3 text-right">
+            <button type="button" data-material-edit data-id="@m.Id" data-name="@m.Name" data-description="@m.Description" data-active="@(m.IsActive ? "true" : "false")" aria-label="Redaktə et: @m.Name" title="Redaktə et" class="icon-btn cursor-pointer"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-pencil"></use></svg></button>
+            <form asp-action="Toggle" method="post" class="inline">
+              <input type="hidden" name="Id" value="@m.Id">
+              <button type="submit" aria-label="@(m.IsActive ? "Deaktiv et" : "Aktiv et"): @m.Name" title="@(m.IsActive ? "Deaktiv et" : "Aktiv et")" class="icon-btn cursor-pointer"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#@(m.IsActive ? "i-eye-off" : "i-eye")"></use></svg></button>
+            </form>
+            <form asp-action="Delete" method="post" data-confirm="“@m.Name” silinsin? Bu əməliyyat geri qaytarılmır." class="inline">
+              <input type="hidden" name="Id" value="@m.Id">
+              <button type="submit" aria-label="Sil: @m.Name" title="Sil" class="icon-btn icon-btn-danger cursor-pointer"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-trash-2"></use></svg></button>
+            </form>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<p class="mt-3 text-xs text-muted">Deaktiv material yeni məhsullarda seçilə bilmir, amma onu artıq istifadə edən məhsullarda qalır. İstifadə olunan material silinmir.</p>
+
+@section AfterMain {
+<!-- Material forması: əlavə və redaktə üçün ortaqdır (Id = 0 — yeni) -->
+<dialog id="material-dialog" aria-labelledby="material-dialog-title" class="material-dialog" data-open-on-load="@(openDialog ? "true" : null)">
+  <form asp-action="Save" method="post" class="space-y-4 p-6">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="material-dialog-title" data-material-form-title class="text-lg font-bold">@(Model.Id == 0 ? "Yeni material" : "Materialı redaktə et")</h2>
+      <button type="button" data-modal-close aria-label="Bağla" title="Bağla" class="icon-btn cursor-pointer"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+    <input type="hidden" name="Id" value="@Model.Id">
+    <div>
+      <label class="block"><span class="label">Ad <span class="text-sale" aria-hidden="true">*</span></span><input type="text" name="Name" value="@Model.Name" required maxlength="100" class="input"></label>
+      <span asp-validation-for="Name" class="field-error block"></span>
+    </div>
+    <div>
+      <label class="block"><span class="label">Təsvir</span><textarea name="Description" rows="3" maxlength="500" class="input h-auto py-3">@Model.Description</textarea></label>
+      <span asp-validation-for="Description" class="field-error block"></span>
+    </div>
+    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" class="h-4 w-4 accent-navy"> Aktiv (yeni məhsullarda seçilə bilər)
+      <input type="hidden" name="IsActive" value="false">
+    </label>
+    <div class="flex flex-wrap justify-end gap-2 pt-2">
+      <button type="button" data-modal-close class="btn btn-outline h-10 cursor-pointer px-5">Ləğv et</button>
+      <button type="submit" class="btn btn-dark h-10 cursor-pointer px-6">Yadda saxla</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  // Modalı açır: "Yeni" boş forma ilə, "Redaktə" sətirdəki data-* ilə doldurulur
+  (function () {
+    var dialog = document.getElementById('material-dialog');
+    var form = dialog.querySelector('form');
+    var title = dialog.querySelector('[data-material-form-title]');
+    var clearErrors = function () { dialog.querySelectorAll('.field-error').forEach(function (e) { e.textContent = ''; }); };
+    var open = function (data) {
+      clearErrors();
+      form.elements.Id.value = data.id || 0;
+      form.elements.Name.value = data.name || '';
+      form.elements.Description.value = data.description || '';
+      form.querySelector('input[type=checkbox][name=IsActive]').checked = data.active !== 'false';
+      title.textContent = data.id ? 'Materialı redaktə et' : 'Yeni material';
+      dialog.showModal();
+      form.elements.Name.focus();
+    };
+    document.querySelector('[data-material-new]').addEventListener('click', function () { open({}); });
+    document.querySelectorAll('[data-material-edit]').forEach(function (b) {
+      b.addEventListener('click', function () { open(b.dataset); });
+    });
+    if (dialog.dataset.openOnLoad) dialog.showModal();
+  })();
+</script>
+}

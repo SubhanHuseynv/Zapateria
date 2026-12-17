@@ -1,0 +1,30 @@
+@model Brand
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni brend" : Model.Name;
+}
+<partial name="_PageHeader" model='((string)ViewData["Title"]!, "Brendlər", "Brand", (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post" enctype="multipart/form-data">
+  <div class="card max-w-2xl space-y-4 p-6">
+    <label class="block"><span class="label">Ad</span><input type="text" name="Name" value="@Model.Name" required maxlength="60" class="input"></label>
+    <span asp-validation-for="Name" class="field-error block"></span>
+    <label class="block"><span class="label">Ölkə</span>
+      <select name="Origin" class="input">
+        @foreach (var o in Ui.Origins)
+        {
+          <option value="@o.Key" selected="@(Model.Origin == o.Key)">@o.Value</option>
+        }
+      </select>
+    </label>
+    <div>
+      <label class="block"><span class="label">Loqo (istəyə görə)</span><input type="file" name="logo" accept="image/*" data-preview="preview-logo" class="file-input"></label>
+      <span asp-validation-for="Logo" class="field-error block"></span>
+      <partial name="_ImagePreview" model='("preview-logo", "brands", new[] { Model.Logo })' />
+    </div>
+    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" class="h-4 w-4 accent-navy"> Aktiv
+      <input type="hidden" name="IsActive" value="false">
+    </label>
+  </div>
+</form>

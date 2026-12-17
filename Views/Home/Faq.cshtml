@@ -1,0 +1,22 @@
+@model List<Faq>
+@{
+    ViewData["Title"] = "Tez-tez verilən suallar";
+    var crumbs = new List<(string, string?)> { ("Tez-tez verilən suallar", null) };
+}
+<partial name="_Breadcrumb" model="crumbs" />
+<section class="container-x max-w-3xl py-12">
+  <h1 class="display-lg">Tez-tez verilən suallar</h1>
+  <!-- Slug → id: /faq#slug linki həmin sualı açır -->
+  <div class="mt-10 divide-y divide-line border-y border-line">
+    @foreach (var faq in Model)
+    {
+      <details id="@faq.Slug" class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
+          @faq.Question
+          <svg class="icon shrink-0 transition group-open:rotate-180" width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </summary>
+        <p class="mt-3 leading-relaxed text-muted">@faq.Answer</p>
+      </details>
+    }
+  </div>
+</section>

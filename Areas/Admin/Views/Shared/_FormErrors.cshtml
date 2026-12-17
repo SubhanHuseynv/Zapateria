@@ -1,0 +1,15 @@
+@* Model səviyyəli xətalar və ümumi xəbərdarlıq *@
+@if (!ViewData.ModelState.IsValid)
+{
+  var general = ViewData.ModelState[string.Empty]?.Errors.Select(e => e.ErrorMessage).ToList() ?? new List<string>();
+  <div role="alert" class="admin-alert admin-alert-danger">
+    @if (general.Count > 0)
+    {
+      @foreach (var e in general) { <div>@e</div> }
+    }
+    else
+    {
+      <span>Formada xətalar var, aşağıdakı sahələri yoxlayın.</span>
+    }
+  </div>
+}

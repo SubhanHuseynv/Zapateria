@@ -1,0 +1,23 @@
+@model Blog
+@{
+    // Siyahıda h2, "Digər yazılar"da h3
+    bool asH3 = ViewData["HeadingLevel"] as string == "h3";
+}
+<li>
+  <a href="@Url.Action("Details", "Blog", new { id = Model.Id })" class="group block">
+    <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-mist">
+      <img src="~/assets/images/blog/@Model.Image" alt="@Model.Title" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105">
+    </div>
+    <p class="mt-4 text-xs text-muted">@Ui.AzDate(Model.PublishedAt) · @Ui.ReadMinutes(Model.Content) dəq oxu</p>
+    @if (asH3)
+    {
+      <h3 class="mt-2 text-xl font-bold leading-snug group-hover:underline group-hover:underline-offset-4">@Model.Title</h3>
+    }
+    else
+    {
+      <h2 class="mt-2 text-xl font-bold leading-snug group-hover:underline group-hover:underline-offset-4">@Model.Title</h2>
+    }
+    <p class="mt-2 text-sm leading-relaxed text-muted">@Model.Excerpt</p>
+    <span class="mt-3 inline-block text-sm font-bold">Oxu →</span>
+  </a>
+</li>

@@ -1,0 +1,23 @@
+@model Category
+@{
+    ViewData["Title"] = Model.Name;
+}
+<partial name="_PageHeader" model='(Model.Name, "Kateqoriyalar", "Category", (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+  <div class="card max-w-2xl space-y-4 p-6">
+    <label class="block"><span class="label">Ad</span><input type="text" name="Name" value="@Model.Name" required maxlength="60" class="input"></label>
+    <span asp-validation-for="Name" class="field-error block"></span>
+    <p class="text-sm text-muted">Filtr: <code class="text-xs text-muted">?@Model.FilterQuery</code> (dəyişdirilmir)</p>
+    <label class="block"><span class="label">Sıra</span><input type="number" name="DisplayOrder" value="@Model.DisplayOrder" min="0" class="input"></label>
+    <div>
+      <label class="block"><span class="label">Şəkil (3:4)</span><input type="file" name="image" accept="image/*" data-preview="preview-image" class="file-input"></label>
+      <span asp-validation-for="Image" class="field-error block"></span>
+      <partial name="_ImagePreview" model='("preview-image", "categories", new[] { Model.Image })' />
+    </div>
+    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" class="h-4 w-4 accent-navy"> Aktiv (ana səhifədə görünür)
+      <input type="hidden" name="IsActive" value="false">
+    </label>
+  </div>
+</form>

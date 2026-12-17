@@ -1,0 +1,17 @@
+@model Color
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni rəng" : Model.Name;
+}
+<partial name="_PageHeader" model='((string)ViewData["Title"]!, "Rənglər", "Color", (string?)null, true)' />
+<partial name="_FormErrors" />
+<form id="main-form" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post">
+  <div class="card max-w-2xl space-y-4 p-6">
+    <label class="block"><span class="label">Ad</span><input type="text" name="Name" value="@Model.Name" required maxlength="40" class="input"></label>
+    <span asp-validation-for="Name" class="field-error block"></span>
+    <label class="block"><span class="label">Açar (filtr dəyəri)</span><input type="text" name="Key" value="@Model.Key" required placeholder="navy" pattern="[a-z0-9-]+" class="input"></label>
+    <span asp-validation-for="Key" class="field-error block"></span>
+    <label class="block"><span class="label">Rəng (HEX)</span><input type="color" name="Hex" value="@Model.Hex.ToLowerInvariant()" class="h-12 w-24 cursor-pointer rounded-xl border border-line bg-white p-1"></label>
+    <span asp-validation-for="Hex" class="field-error block"></span>
+  </div>
+</form>

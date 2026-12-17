@@ -1,0 +1,71 @@
+@model ProductCardVM
+@inject ILayoutService LayoutService
+@{
+    var settings = await LayoutService.GetSettingAsync();
+    string url = Url.Action("Details", "Shop", new { id = Model.Id })!;
+    int discount = Ui.DiscountPercent(Model.Price, Model.OldPrice);
+}
+<li>
+  <article class="group relative flex h-full flex-col">
+    <div class="relative aspect-square overflow-hidden rounded-2xl bg-mist">
+      <a href="@url" aria-label="@Model.Name" class="absolute inset-0">
+        <img src="~/assets/images/products/@Model.MainImage" alt="@Model.Name" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.04]">
+        @if (!string.IsNullOrEmpty(Model.HoverImage))
+        {
+          <img src="~/assets/images/products/@Model.HoverImage" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-700 group-hover:opacity-100">
+        }
+      </a>
+      @if (discount > 0)
+      {
+        <div class="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
+          <span class="rounded-full bg-sale px-2.5 py-1 text-[11px] font-bold text-white">−@discount%</span>
+        </div>
+      }
+      <button type="button" data-wishlist-toggle data-id="@Model.Id" aria-pressed="false" aria-label="İstək siyahısına əlavə et" class="group/wish absolute right-3 top-3 grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition hover:scale-110">
+        <svg class="icon text-ink group-aria-pressed/wish:fill-sale group-aria-pressed/wish:text-sale" width="18" height="18" aria-hidden="true"><use href="#i-heart"></use></svg>
+      </button>
+    </div>
+
+    <div class="mt-4 flex flex-1 flex-col">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">@Model.BrandName</p>
+      <h3 class="mt-1 line-clamp-2 text-base font-semibold leading-snug">
+        <a href="@url" class="hover:underline hover:underline-offset-4">@Model.Name</a>
+      </h3>
+      <p class="mt-1.5 flex items-baseline gap-2">
+        <span class="text-lg font-bold">@Ui.Price(Model.Price)</span>
+        @if (Model.OnSale)
+        {
+          <s class="text-sm text-muted">@Ui.Price(Model.OldPrice!.Value)</s>
+        }
+      </p>
+
+      <div class="mb-4 mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Ölçü (EU)">
+        @foreach (var size in Model.Sizes)
+        {
+          if (size.InStock)
+          {
+            <a href="@url?size=@size.Eu" class="chip h-8 min-w-8 px-1.5 text-xs">@size.Eu</a>
+          }
+          else
+          {
+            <span class="chip chip-off h-8 min-w-8 px-1.5 text-xs">@size.Eu</span>
+          }
+        }
+      </div>
+
+      <div class="mt-auto flex gap-2">
+        @if (Model.SoldOut)
+        {
+          <span class="btn btn-dark pointer-events-none h-11 flex-1 px-3 opacity-50">Bitib</span>
+        }
+        else
+        {
+          <a href="@url" class="btn btn-dark h-11 flex-1 px-3">Ətraflı</a>
+        }
+        <a href="https://wa.me/@settings["WhatsAppNumber"]" target="_blank" rel="noopener noreferrer" data-whatsapp-ask data-name="@Model.Name" data-url="@url" aria-label="WhatsApp ilə soruş" title="WhatsApp ilə soruş" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#25D366] text-white transition hover:scale-105">
+          <svg class="icon-solid" width="22" height="22" aria-hidden="true"><use href="#i-whatsapp"></use></svg>
+        </a>
+      </div>
+    </div>
+  </article>
+</li>

@@ -1,0 +1,28 @@
+@model List<Color>
+@{
+    ViewData["Title"] = "Rənglər";
+}
+<partial name="_PageHeader" model='("Rənglər", (string?)null, (string?)null, "Yeni rəng", false)' />
+<div class="card relative overflow-x-auto">
+  <table class="w-full min-w-[640px] text-sm">
+    <thead class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
+      <tr>
+        <th scope="col" class="p-3">Rəng</th>
+        <th scope="col" class="p-3">Açar</th>
+        <th scope="col" class="p-3">HEX</th>
+        <th scope="col" class="p-3"><span class="sr-only">Əməliyyatlar</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var c in Model)
+      {
+        <tr class="border-b border-line/60 last:border-0 hover:bg-mist/50">
+          <td class="p-3"><a asp-action="Edit" asp-route-id="@c.Id" class="flex items-center gap-3"><span class="h-8 w-8 rounded-full border border-line" style="background:@c.Hex"></span><span class="font-semibold hover:underline">@c.Name</span></a></td>
+          <td class="p-3"><code class="text-xs text-muted">@c.Key</code></td>
+          <td class="p-3">@c.Hex</td>
+          <partial name="_RowActions" model="(c.Id, c.Name, true)" />
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

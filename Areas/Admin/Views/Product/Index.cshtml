@@ -1,0 +1,97 @@
+@model ProductListVM
+@{
+    ViewData["Title"] = $"Məhsullar ({Model.Total})";
+    string filter = Model.Filter ?? "";
+}
+<partial name="_PageHeader" model='($"Məhsullar ({Model.Total})", (string?)null, (string?)null, "Yeni məhsul", false)' />
+<form asp-action="Index" method="get" class="mb-4 flex flex-wrap gap-2">
+  <input type="search" name="q" value="@Model.Q" aria-label="Axtarış" placeholder="SKU, ad və ya brend…" class="input h-10 max-w-xs bg-white">
+  <label class="relative"><input type="radio" name="filter" value="" checked="@(filter == "")" data-auto-submit class="choice sr-only"><span class="chip px-4">Hamısı</span></label>
+  <label class="relative"><input type="radio" name="filter" value="out" checked="@(filter == "out")" data-auto-submit class="choice sr-only"><span class="chip px-4">Bitib</span></label>
+  <label class="relative"><input type="radio" name="filter" value="sale" checked="@(filter == "sale")" data-auto-submit class="choice sr-only"><span class="chip px-4">Endirimdə</span></label>
+  <label class="relative"><input type="radio" name="filter" value="inactive" checked="@(filter == "inactive")" data-auto-submit class="choice sr-only"><span class="chip px-4">Deaktiv</span></label>
+</form>
+<div class="card relative overflow-x-auto">
+  <table class="w-full min-w-[900px] text-sm">
+    <thead class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
+      <tr>
+        <th scope="col" class="p-3">Məhsul</th>
+        <th scope="col" class="p-3">Kateqoriya</th>
+        <th scope="col" class="p-3">Qiymət</th>
+        <th scope="col" class="p-3">Stok</th>
+        <th scope="col" class="p-3">Status</th>
+        <th scope="col" class="p-3">Seçilmiş</th>
+        <th scope="col" class="p-3"><span class="sr-only">Əməliyyatlar</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (Model.Products.Count == 0)
+      {
+        <tr><td colspan="7" class="p-3 py-10 text-center text-muted">Məhsul tapılmadı.</td></tr>
+      }
+      @foreach (var p in Model.Products)
+      {
+        <tr class="border-b border-line/60 last:border-0 hover:bg-mist/50">
+          <td class="p-3">
+            <a asp-action="Edit" asp-route-id="@p.Id" class="flex items-center gap-3">
+              <img src="~/assets/images/products/@p.MainImage" alt="" loading="lazy" class="h-11 w-11 shrink-0 rounded-lg bg-mist object-cover">
+              <span><span class="block font-semibold hover:underline">@p.Name</span><span class="text-xs text-muted">@p.Sku · @p.BrandName</span></span>
+            </a>
+          </td>
+          <td class="p-3">@Ui.GenderName(p.Gender) · @p.CategoryName</td>
+          <td class="p-3">
+            <strong>@Ui.Price(p.Price)</strong>
+            @if (p.OldPrice > p.Price)
+            {
+              <s class="ml-1 text-xs text-muted">@Ui.Price(p.OldPrice.Value)</s>
+            }
+          </td>
+          <td class="p-3">
+            @if (!p.AnyInStock)
+            {
+              <span class="text-sale font-semibold">Bitib</span>
+            }
+            else
+            {
+              <text>Var</text>
+              @if (p.OutSizes.Count > 0)
+              {
+                <span class="ml-1 rounded bg-rose-50 px-1.5 py-0.5 text-[11px] text-sale">yoxdur: @string.Join(", ", p.OutSizes)</span>
+              }
+            }
+          </td>
+          <td class="p-3"><partial name="_StatusBadge" model='(p.IsActive, "Aktiv", "Deaktiv")' /></td>
+          <td class="p-3">
+            @if (p.IsFeatured)
+            {
+              <svg class="icon fill-ink text-ink" width="16" height="16" aria-label="Seçilmiş"><use href="#i-star"></use></svg>
+            }
+          </td>
+          <partial name="_RowActions" model="(p.Id, p.Name, true)" />
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (Model.TotalPages > 1)
+{
+  <nav aria-label="Səhifələr" class="mt-4 flex items-center justify-center gap-3 text-sm">
+    @if (Model.Page > 1)
+    {
+      <a asp-action="Index" asp-route-q="@Model.Q" asp-route-filter="@Model.Filter" asp-route-page="@(Model.Page - 1)" aria-label="Əvvəlki səhifə" class="btn btn-outline h-9 bg-white px-4">←</a>
+    }
+    else
+    {
+      <span class="btn btn-outline pointer-events-none h-9 bg-white px-4 opacity-50">←</span>
+    }
+    <span>@Model.Page / @Model.TotalPages</span>
+    @if (Model.Page < Model.TotalPages)
+    {
+      <a asp-action="Index" asp-route-q="@Model.Q" asp-route-filter="@Model.Filter" asp-route-page="@(Model.Page + 1)" aria-label="Növbəti səhifə" class="btn btn-outline h-9 bg-white px-4">→</a>
+    }
+    else
+    {
+      <span class="btn btn-outline pointer-events-none h-9 bg-white px-4 opacity-50">→</span>
+    }
+  </nav>
+}

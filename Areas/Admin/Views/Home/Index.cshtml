@@ -1,0 +1,75 @@
+@model DashboardVM
+@{
+    ViewData["Title"] = "Statistika";
+    int max = Model.ByBrand.Count > 0 ? Math.Max(1, Model.ByBrand.Max(b => b.Count)) : 1;
+}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-extrabold tracking-tight">Statistika</h1>
+</div>
+<div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+  <div class="card p-5">
+    <p class="text-xs font-semibold uppercase tracking-wider text-muted">Aktiv məhsul</p>
+    <p class="mt-2 text-2xl font-extrabold">@Model.ActiveProducts / @Model.TotalProducts</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-semibold uppercase tracking-wider text-muted">Stokda var</p>
+    <p class="mt-2 text-2xl font-extrabold">@Model.InStock</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-semibold uppercase tracking-wider text-muted">Endirimdə</p>
+    <p class="mt-2 text-2xl font-extrabold">@Model.OnSale</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-semibold uppercase tracking-wider text-muted">Bitib</p>
+    <p class="mt-2 text-2xl font-extrabold">@Model.SoldOut</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-semibold uppercase tracking-wider text-muted">Brend</p>
+    <p class="mt-2 text-2xl font-extrabold">@Model.Brands</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-semibold uppercase tracking-wider text-muted">Bloq yazısı</p>
+    <p class="mt-2 text-2xl font-extrabold">@Model.Blogs</p>
+  </div>
+</div>
+
+<div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+  <section class="card p-6 xl:col-span-2">
+    <h2 class="font-bold">Brendlər üzrə məhsul sayı</h2>
+    <div class="mt-6 flex h-56 gap-1.5 sm:gap-3">
+      @foreach (var b in Model.ByBrand)
+      {
+        <div class="flex min-w-0 flex-1 flex-col items-center">
+          <span class="mb-1 text-xs font-bold">@b.Count</span>
+          <div class="flex w-full flex-1 items-end"><div class="w-full rounded-t-md bg-navy" style="height:@(b.Count * 100 / max)%"></div></div>
+          <span class="mt-2 h-8 text-center text-[10px] leading-tight text-muted">@b.Name</span>
+        </div>
+      }
+    </div>
+  </section>
+  <section class="card p-6">
+    <h2 class="font-bold">Kateqoriyalar üzrə</h2>
+    <ul class="mt-4 space-y-2 text-sm">
+      @foreach (var c in Model.ByCategory)
+      {
+        <li class="flex justify-between"><span>@c.Name</span><strong>@c.Count</strong></li>
+      }
+    </ul>
+  </section>
+</div>
+
+@if (Model.OutOfStock.Count > 0)
+{
+  <section class="card mt-6 p-6">
+    <h2 class="flex items-center gap-2 font-bold"><svg class="icon text-sale" width="17" height="17" aria-hidden="true"><use href="#i-triangle-alert"></use></svg> Bitən ölçülər</h2>
+    <ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+      @foreach (var row in Model.OutOfStock)
+      {
+        <li class="flex justify-between gap-3 rounded-lg bg-mist px-3 py-2">
+          <a asp-controller="Product" asp-action="Edit" asp-route-id="@row.Id" class="line-clamp-1 hover:underline">@row.Sku · @row.Name</a>
+          <span class="shrink-0 font-bold text-sale">@(row.All ? "Hamısı" : "EU " + string.Join(", ", row.Sizes))</span>
+        </li>
+      }
+    </ul>
+  </section>
+}

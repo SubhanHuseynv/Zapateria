@@ -12,9 +12,9 @@ namespace Zapateria.Utilities.Helpers
             ["Phone"] = "055 442 32 93",
             ["Email"] = "info@zapateriaonline.az",
             ["WorkingHours"] = "24/7 — həftənin 7 günü",
-            ["FacebookUrl"] = "https://www.facebook.com/share/18oE4K16Ai/",
-            ["YoutubeUrl"] = "https://youtube.com/@yfgames65",
-            ["InstagramText"] = "Yaxşı oğlan Instagram işlətməz",
+            ["FacebookUrl"] = "",
+            ["YoutubeUrl"] = "",
+            ["InstagramText"] = "",
             ["PromoEyebrow"] = "Yeni il 2027",
             ["PromoTitle"] = "Yeni il endirimləri başladı",
             ["PromoText"] = "Seçilmiş modellərdə xüsusi qiymətlər. Ölçünüz bitməmiş seçiminizi edin.",
@@ -23,6 +23,16 @@ namespace Zapateria.Utilities.Helpers
             ["MetaTitle"] = "Zapatería — Avropa istehsalı premium ayaqqabılar",
             ["MetaDescription"] = "Kişi və qadın üçün idman və klassik ayaqqabılar. 100% Avropa istehsalı, metro ərazilərinə pulsuz çatdırılma, 3 iş günü qaytarma.",
             ["ValuesTitle"] = "Dəyərlərimiz",
+            // Sifariş: çatdırılma haqqı (₼, 0 = pulsuz) və checkout səhifəsindəki qeyd
+            ["DeliveryFee"] = "0",
+            ["DeliveryNote"] = "Metro ərazilərinə çatdırılma pulsuzdur. Operator sifarişi təsdiqləmək üçün sizinlə əlaqə saxlayacaq.",
+            // Haqqımızda səhifəsi (boş sahələr səhifədə göstərilmir)
+            ["AboutTitle"] = "Cada paso, una historia.",
+            ["AboutText"] = "Zapatería Azərbaycana Avropanın ən yaxşı ayaqqabı emalatxanalarının keyfiyyətini gətirmək məqsədilə yaradılıb. Kolleksiyamızdakı hər cüt Avropada istehsal olunur və şəxsən seçilir.",
+            ["AboutFoundedYear"] = "",
+            ["AboutFounder"] = "",
+            ["AboutQuote"] = "",
+            ["AboutQuoteAuthor"] = "",
         };
     }
 }

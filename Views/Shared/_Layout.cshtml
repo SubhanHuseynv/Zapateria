@@ -1,10 +1,12 @@
 @inject ILayoutService LayoutService
+@inject ICartService CartService
 @{
     var s = await LayoutService.GetSettingAsync();
     string siteName = s["SiteName"];
     string title = ViewData["Title"] is string t && t.Length > 0 ? $"{t} | {siteName}" : s["MetaTitle"];
     string description = ViewData["Description"] as string ?? s["MetaDescription"];
     string whatsapp = s["WhatsAppNumber"];
+    int cartCount = CartService.Count();
     string origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
 }
 <!DOCTYPE html>
@@ -61,6 +63,13 @@
         <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-heart"></use></svg>
         <span data-wishlist-count hidden class="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-navy px-1 text-[10px] font-bold text-white">0</span>
       </a>
+      <a href="~/cart" aria-label="Səbət (@cartCount)" class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full transition hover:bg-mist">
+        <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-bag"></use></svg>
+        @if (cartCount > 0)
+        {
+          <span class="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-navy px-1 text-[10px] font-bold text-white">@(cartCount > 99 ? "99+" : cartCount.ToString())</span>
+        }
+      </a>
     </div>
   </div>
 
@@ -97,6 +106,7 @@
     </ul>
     <div class="mt-auto space-y-2 border-t border-line pt-5 text-sm font-semibold">
       <a href="~/wishlist" class="block py-2">İstək siyahısı</a>
+      <a href="~/cart" class="block py-2">Səbət</a>
       <a href="~/blog" class="block py-2">Blog</a>
     </div>
   </nav>

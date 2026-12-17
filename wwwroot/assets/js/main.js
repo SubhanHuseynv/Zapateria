@@ -197,10 +197,21 @@
     const picked = (name) => $(`input[name="${name}"]:checked`, form);
     const sizeInput = (value) => $(`input[name="size"][value="${CSS.escape(value)}"]`, form);
 
-    on(form, 'submit', (e) => e.preventDefault());
+    // Rəng/ölçü seçimi yoxlaması: məhsulda rəng yoxdursa rəng tələb olunmur
+    const hasColors = () => $$('input[name="color"]', form).length > 0;
+    const hasSizes = () => $$('input[name="size"]', form).length > 0;
+    const checkChoice = () => {
+      const d = orderBtn ? orderBtn.dataset : {};
+      if (hasSizes() && !picked('size')) { message.textContent = d.msgSize || 'Zəhmət olmasa ölçü seçin'; return false; }
+      if (hasColors() && !picked('color')) { message.textContent = d.msgColor || 'Zəhmət olmasa rəng seçin'; return false; }
+      message.textContent = '';
+      return true;
+    };
+    // "Səbətə əlavə et": seçim yoxdursa forma göndərilmir (server də yoxlayır)
+    on(form, 'submit', (e) => { if (!checkChoice()) e.preventDefault(); });
 
     $$('input[name="color"]', form).forEach((input) => on(input, 'change', () => {
-      $('[data-color-label]', form).textContent = input.value;
+      $('[data-color-label]', form).textContent = input.dataset.name || input.value;
       message.textContent = '';
     }));
     $$('input[name="size"]', form).forEach((input) => on(input, 'change', () => {
@@ -225,23 +236,21 @@
 
     // WhatsApp ilə sifariş
     on(orderBtn, 'click', () => {
+      if (!checkChoice()) return;
       const size = picked('size');
       const color = picked('color');
       const d = orderBtn.dataset;
-      if (!size) { message.textContent = d.msgSize; return; }
-      if (!color) { message.textContent = d.msgColor; return; }
-      message.textContent = '';
       const text = [
         'Salam! Bu məhsulu sifariş etmək istəyirəm:',
         `Məhsul: ${d.name}`,
         `Brend: ${d.brand}`,
         `Kod: ${d.sku}`,
-        `Ölçü: ${size.value}`,
-        `Rəng: ${color.value}`,
+        size ? `Ölçü: ${size.value}` : '',
+        color ? `Rəng: ${color.dataset.name || color.value}` : '',
         `Say: ${qty.value}`,
         `Qiymət: ${d.price} ₼`,
         `Link: ${location.href}`,
-      ].join('\n');
+      ].filter(Boolean).join('\n');
       window.open(whatsappUrl(text), '_blank', 'noopener');
     });
   }

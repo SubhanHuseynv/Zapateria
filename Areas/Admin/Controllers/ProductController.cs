@@ -148,26 +148,29 @@ namespace Zapateria.Areas.Admin.Controllers
                 return View("Form", vm);
             }
 
+            // Köhnə fayllar yalnız baza yadda saxlanandan sonra silinir
+            var replaced = new List<string?>();
             if (vm.MainImage != null)
             {
-                product.MainImage.DeleteFile(ImageRoot);
+                replaced.Add(product.MainImage);
                 product.MainImage = await vm.MainImage.CreateFileAsync(ImageRoot);
             }
             if (vm.HoverImage != null)
             {
-                product.HoverImage.DeleteFile(ImageRoot);
+                replaced.Add(product.HoverImage);
                 product.HoverImage = await vm.HoverImage.CreateFileAsync(ImageRoot);
             }
             // Yeni əlavə şəkillər seçilibsə köhnələri əvəz edir (önizləmə də belə işləyir)
             if (vm.Images is { Count: > 0 })
             {
-                foreach (var img in product.Images) img.Image.DeleteFile(ImageRoot);
+                replaced.AddRange(product.Images.Select(i => i.Image));
                 _context.ProductImages.RemoveRange(product.Images);
                 product.Images.Clear();
             }
 
             await MapAsync(vm, product);
             await _context.SaveChangesAsync();
+            await DeleteUnusedImagesAsync(replaced);
 
             Success("Dəyişikliklər yadda saxlanıldı.");
             return RedirectToAction(nameof(Edit), new { id = product.Id });
@@ -179,14 +182,27 @@ namespace Zapateria.Areas.Admin.Controllers
             var product = await _context.Products.Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == id);
             if (product is null) return NotFound();
 
-            product.MainImage.DeleteFile(ImageRoot);
-            product.HoverImage.DeleteFile(ImageRoot);
-            foreach (var img in product.Images) img.Image.DeleteFile(ImageRoot);
+            var files = new List<string?> { product.MainImage, product.HoverImage };
+            files.AddRange(product.Images.Select(i => i.Image));
 
             _context.Products.Remove(product);
             await _context.SaveChangesAsync();
+            await DeleteUnusedImagesAsync(files);
+
             Success($"“{product.Name}” silindi.");
             return RedirectToAction(nameof(Index));
+        }
+
+        // Eyni şəkil faylı bir neçə məhsulda istifadə oluna bilər:
+        // fayl yalnız heç bir məhsul ona istinad etmirsə diskdən silinir.
+        private async Task DeleteUnusedImagesAsync(IEnumerable<string?> fileNames)
+        {
+            foreach (var name in fileNames.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct())
+            {
+                bool used = await _context.Products.AnyAsync(p => p.MainImage == name || p.HoverImage == name)
+                         || await _context.ProductImages.AnyAsync(i => i.Image == name);
+                if (!used) name.DeleteFile(ImageRoot);
+            }
         }
 
         private Task<Product?> LoadAsync(int id) => _context.Products
@@ -200,6 +216,8 @@ namespace Zapateria.Areas.Admin.Controllers
             int id = existing?.Id ?? 0;
             if (vm.OldPrice.HasValue && vm.Price.HasValue && vm.OldPrice <= vm.Price)
                 ModelState.AddModelError(nameof(vm.OldPrice), "Köhnə qiymət yeni qiymətdən böyük olmalıdır");
+            if (!vm.Sizes.Any(s => s.IsSelected))
+                ModelState.AddModelError("", "Ən azı bir ölçü seçin — ölçüsüz məhsul saytda “Bitib” görünür və sifariş verilə bilmir.");
             if (!Ui.Genders.ContainsKey(vm.Gender))
                 ModelState.AddModelError(nameof(vm.Gender), "Cins düzgün deyil");
             if (!Ui.Origins.ContainsKey(vm.Origin))

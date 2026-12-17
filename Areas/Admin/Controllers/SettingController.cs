@@ -38,6 +38,14 @@ namespace Zapateria.Areas.Admin.Controllers
             foreach (var key in new[] { "FacebookUrl", "YoutubeUrl" })
                 if (values[key].Length > 0 && !values[key].StartsWith("https://"))
                     ModelState.AddModelError(key, "Link https:// ilə başlamalıdır");
+            // Çatdırılma haqqı: 0–1000 ₼, nöqtə və ya vergül ilə
+            string fee = values["DeliveryFee"].Replace(',', '.');
+            if (fee.Length == 0) fee = "0";
+            if (!decimal.TryParse(fee, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out decimal feeValue)
+                || feeValue < 0 || feeValue > 1000)
+                ModelState.AddModelError("DeliveryFee", "Çatdırılma haqqı 0–1000 arası rəqəm olmalıdır");
+            else
+                values["DeliveryFee"] = feeValue.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
             if (values["PromoButtonUrl"].Length > 0 && !values["PromoButtonUrl"].StartsWith("/") && !values["PromoButtonUrl"].StartsWith("https://"))
                 ModelState.AddModelError("PromoButtonUrl", "Link “/” və ya “https://” ilə başlamalıdır");
 

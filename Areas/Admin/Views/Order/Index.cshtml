@@ -1,0 +1,61 @@
+@model OrderListVM
+@{
+    ViewData["Title"] = $"Sifarişlər ({Model.Total})";
+    string current = Model.Status?.ToString() ?? "";
+    int all = Model.Counts.Values.Sum();
+}
+<partial name="_PageHeader" model='($"Sifarişlər ({Model.Total})", (string?)null, (string?)null, (string?)null, false)' />
+<form asp-action="Index" method="get" class="mb-4 flex flex-wrap gap-2">
+  <input type="search" name="q" value="@Model.Q" aria-label="Axtarış" placeholder="Nömrə, ad və ya telefon…" class="input h-10 max-w-xs bg-white">
+  <label class="relative"><input type="radio" name="status" value="" checked="@(current == "")" data-auto-submit class="choice sr-only"><span class="chip px-4">Hamısı (@all)</span></label>
+  @foreach (var st in Ui.OrderStatuses)
+  {
+    Model.Counts.TryGetValue(st.Key, out int count);
+    <label class="relative"><input type="radio" name="status" value="@st.Key" checked="@(current == st.Key.ToString())" data-auto-submit class="choice sr-only"><span class="chip px-4">@st.Value (@count)</span></label>
+  }
+</form>
+<div class="card relative overflow-x-auto">
+  <table class="w-full min-w-[900px] text-sm">
+    <thead class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
+      <tr>
+        <th scope="col" class="p-3">Nömrə</th>
+        <th scope="col" class="p-3">Tarix</th>
+        <th scope="col" class="p-3">Müştəri</th>
+        <th scope="col" class="p-3">Məhsul sayı</th>
+        <th scope="col" class="p-3">Cəmi</th>
+        <th scope="col" class="p-3">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (Model.Orders.Count == 0)
+      {
+        <tr><td colspan="6" class="p-3 py-10 text-center text-muted">Sifariş tapılmadı.</td></tr>
+      }
+      @foreach (var o in Model.Orders)
+      {
+        <tr class="border-b border-line/60 last:border-0 hover:bg-mist/50">
+          <td class="p-3"><a asp-action="Details" asp-route-id="@o.Id" class="font-semibold hover:underline">@o.Number</a></td>
+          <td class="whitespace-nowrap p-3">@o.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+          <td class="p-3"><span class="block font-semibold">@o.CustomerName</span><span class="text-xs text-muted">@o.Phone</span></td>
+          <td class="p-3">@o.ItemCount</td>
+          <td class="p-3"><strong>@Ui.Price(o.Total)</strong></td>
+          <td class="p-3"><span class="badge @Ui.OrderStatusClass(o.Status)">@Ui.OrderStatusName(o.Status)</span></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (Model.TotalPages > 1)
+{
+  <nav aria-label="Səhifələr" class="mt-4 flex items-center justify-center gap-3 text-sm">
+    @if (Model.Page > 1)
+    {
+      <a asp-action="Index" asp-route-q="@Model.Q" asp-route-status="@Model.Status" asp-route-page="@(Model.Page - 1)" aria-label="Əvvəlki səhifə" class="btn btn-outline h-9 bg-white px-4">←</a>
+    }
+    <span>@Model.Page / @Model.TotalPages</span>
+    @if (Model.Page < Model.TotalPages)
+    {
+      <a asp-action="Index" asp-route-q="@Model.Q" asp-route-status="@Model.Status" asp-route-page="@(Model.Page + 1)" aria-label="Növbəti səhifə" class="btn btn-outline h-9 bg-white px-4">→</a>
+    }
+  </nav>
+}

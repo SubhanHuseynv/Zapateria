@@ -6,16 +6,32 @@ Struktur `miniProject MVC` layihəsindəki kimidir: `DAL/AppDbContext`, `Models/
 
 ## İşə salmaq
 
-1. `appsettings.json`-da `ConnectionStrings:Default` sətrindəki parolu öz PostgreSQL parolunuzla əvəz edin
-   (lokal PostgreSQL 18 bu kompüterdə **5433** portundadır).
-2. `appsettings.Development.json`-da admin parolu: `AdminSeed:Password` (standart `Admin12345`).
-3. `dotnet run` → http://localhost:5080
+1. `appsettings.Local.example.json` faylını `appsettings.Local.json` adı ilə kopyalayın və PostgreSQL parolunu,
+   ilk admin parolunu yazın (lokal PostgreSQL 18 bu kompüterdə **5433** portundadır).
+   `appsettings.Local.json` `.gitignore`-dadır — parollar heç vaxt git-ə düşmür.
+2. `dotnet run` → http://localhost:5080
 
-İlk açılışda migration-lar avtomatik tətbiq olunur, şablondakı nümunə məlumat (24 məhsul, brendlər, rənglər, ölçülər,
-materiallar, slaydlar, bloq, FAQ, dəyərlər, parametrlər) və `Admin` rolu ilə admin istifadəçisi yaradılır.
+İlk açılışda migration-lar avtomatik tətbiq olunur və `Admin` rolu ilə admin istifadəçisi yaradılır.
+
+**Nümunə məlumat:** `SeedDemoData` açarı yalnız `appsettings.Development.json`-da `true`-dur — boş bazada şablondakı
+24 məhsul, brendlər, slaydlar, bloq və s. yaradılır. Canlı serverdə (`appsettings.json`, `false`) yalnız ölçülər,
+rənglər, materiallar və 4 kateqoriya yaradılır; məhsulları mağaza sahibi özü əlavə edir.
 
 Admin panel: `/admin` (giriş: `/admin/account/login`, e-poçt `admin@zapateriaonline.az`). Girişdən sonra
 "Parolu dəyiş" ilə parolu dəyişin.
+
+## Sifarişlər
+
+- Səbət `cart` cookie-sindədir (HttpOnly, yalnız məhsul/ölçü/rəng/say); qiymət və stok hər dəfə bazadan yoxlanılır.
+- `/cart` → `/checkout` (ad, telefon, ünvan, qeyd) → `/checkout/success`. Ödəniş çatdırılma zamanı.
+- Checkout bir IP-dən 10 dəqiqədə ən çox 5 sorğu qəbul edir (spam qorunması).
+- Admin: **Sifarişlər** bölməsi — axtarış, status filtri, status dəyişmə (Yeni → Təsdiqləndi → Göndərildi →
+  Çatdırıldı / Ləğv edildi), daxili qeyd, müştəriyə WhatsApp linki. Yalnız ləğv edilmiş sifariş silinə bilər.
+- Çatdırılma haqqı və checkout qeydi: Admin → Parametrlər → "Sifariş və çatdırılma".
+
+## Serverdə (canlı)
+
+Mühit dəyişənləri: `ConnectionStrings__Default`, `AdminSeed__Email`, `AdminSeed__Password`.
 
 ## Səhifələr
 

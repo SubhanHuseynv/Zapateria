@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,11 @@ namespace Zapateria
             AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
             var builder = WebApplication.CreateBuilder(args);
+
+            // Parollar və gizli dəyərlər: lokalda appsettings.Local.json (git-ə düşmür),
+            // serverdə isə mühit dəyişənləri (ConnectionStrings__Default, AdminSeed__Password).
+            builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+            builder.Configuration.AddEnvironmentVariables();
 
             // Render PORT mühit dəyişənini verir
             var port = Environment.GetEnvironmentVariable("PORT");
@@ -55,6 +61,17 @@ namespace Zapateria
             });
 
             builder.Services.AddScoped<ILayoutService, LayoutService>();
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddScoped<ICartService, CartService>();
+
+            // Checkout: bir IP-dən 10 dəqiqədə ən çox 5 sifariş (spam/saxta sifarişlərə qarşı)
+            builder.Services.AddRateLimiter(opt =>
+            {
+                opt.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                opt.AddPolicy("checkout", context => RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10) }));
+            });
 
             var app = builder.Build();
 
@@ -69,6 +86,7 @@ namespace Zapateria
 
             app.UseStaticFiles();
             app.UseRouting();
+            app.UseRateLimiter();
             app.UseAuthentication();
             app.UseAuthorization();
 

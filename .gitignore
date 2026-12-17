@@ -2,4 +2,10 @@ bin/
 obj/
 .vs/
 *.user
+
+# Gizli dəyərlər (DB parolu, admin parolu) — heç vaxt commit etməyin
+appsettings.Local.json
 appsettings.*.local.json
+
+# Admin paneldən yüklənən şəkillər (GUID adlı fayllar) — serverdə saxlanılır, repoya düşmür
+wwwroot/assets/images/**/*-*-*-*-*.*

@@ -6,6 +6,16 @@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-2xl font-extrabold tracking-tight">Statistika</h1>
 </div>
+<div class="mb-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+  <a asp-controller="Order" asp-action="Index" asp-route-status="New" class="card p-5 hover:bg-mist/50">
+    <p class="text-xs font-semibold uppercase tracking-wider text-muted">Yeni sifariş</p>
+    <p class="mt-2 text-2xl font-extrabold @(Model.NewOrders > 0 ? "text-sale" : "")">@Model.NewOrders</p>
+  </a>
+  <div class="card p-5">
+    <p class="text-xs font-semibold uppercase tracking-wider text-muted">Bu ay satış</p>
+    <p class="mt-2 text-2xl font-extrabold">@Ui.Price(Model.MonthRevenue)</p>
+  </div>
+</div>
 <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
   <div class="card p-5">
     <p class="text-xs font-semibold uppercase tracking-wider text-muted">Aktiv məhsul</p>

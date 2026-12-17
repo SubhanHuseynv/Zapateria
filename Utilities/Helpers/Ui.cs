@@ -33,6 +33,28 @@ namespace Zapateria.Utilities.Helpers
         public static string OriginName(string? code) =>
             code != null && Origins.TryGetValue(code, out var name) ? name : code ?? "";
 
+        public static readonly Dictionary<Zapateria.Models.OrderStatus, string> OrderStatuses = new()
+        {
+            [Zapateria.Models.OrderStatus.New] = "Yeni",
+            [Zapateria.Models.OrderStatus.Confirmed] = "Təsdiqləndi",
+            [Zapateria.Models.OrderStatus.Shipped] = "Göndərildi",
+            [Zapateria.Models.OrderStatus.Delivered] = "Çatdırıldı",
+            [Zapateria.Models.OrderStatus.Cancelled] = "Ləğv edildi",
+        };
+
+        public static string OrderStatusName(Zapateria.Models.OrderStatus status) =>
+            OrderStatuses.TryGetValue(status, out var name) ? name : status.ToString();
+
+        // Admin siyahısında status nişanının rəngi (style.css-də mövcud siniflər)
+        public static string OrderStatusClass(Zapateria.Models.OrderStatus status) => status switch
+        {
+            Zapateria.Models.OrderStatus.New => "bg-amber-100 text-ink",
+            Zapateria.Models.OrderStatus.Confirmed => "bg-mist text-navy",
+            Zapateria.Models.OrderStatus.Shipped => "bg-mist text-navy",
+            Zapateria.Models.OrderStatus.Delivered => "bg-emerald-100 text-emerald-800",
+            _ => "bg-zinc-200 text-zinc-700",
+        };
+
         public static string GenderName(string? gender) =>
             gender != null && Genders.TryGetValue(gender, out var name) ? name : gender ?? "";
 

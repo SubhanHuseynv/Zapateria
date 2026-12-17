@@ -40,8 +40,13 @@
   </div>
 
   <div>
-    <!-- SİFARİŞ FORMASI: rəng, ölçü və say WhatsApp mesajına buradan oxunur -->
-    <form data-order-form>
+    <!-- SİFARİŞ FORMASI: "Səbətə əlavə et" POST /cart/add; WhatsApp düyməsi eyni seçimləri mesaja yazır -->
+    @if (TempData["CartError"] is string cartError)
+    {
+      <div role="alert" class="admin-alert admin-alert-danger mb-4">@cartError</div>
+    }
+    <form data-order-form asp-controller="Cart" asp-action="Add" method="post">
+      <input type="hidden" name="productId" value="@p.Id">
       <p class="eyebrow">@p.Brand.Name</p>
       <h1 class="display-md mt-2">@p.Name</h1>
       <div class="mt-5 flex items-baseline gap-3">
@@ -61,7 +66,7 @@
           <div class="mt-2 flex gap-2.5">
             @foreach (var color in colors)
             {
-              <label class="relative" title="@color.Name"><input type="radio" name="color" value="@color.Name" aria-label="@color.Name" class="choice sr-only"><span class="swatch" style="background:@color.Hex"></span></label>
+              <label class="relative" title="@color.Name"><input type="radio" name="color" value="@color.Id" data-name="@color.Name" aria-label="@color.Name" class="choice sr-only"><span class="swatch" style="background:@color.Hex"></span></label>
             }
           </div>
         </fieldset>
@@ -97,6 +102,7 @@
           <input type="text" name="quantity" value="1" readonly aria-label="Say" class="w-6 bg-transparent text-center font-bold outline-none">
           <button type="button" data-qty="1" aria-label="Artır" class="grid h-14 w-12 cursor-pointer place-items-center"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-plus"></use></svg></button>
         </div>
+        <button type="submit" data-add-to-cart disabled="@soldOut" class="btn btn-dark order-last h-14 shrink grow basis-full cursor-pointer px-4 text-[15px] sm:order-none sm:basis-0">Səbətə əlavə et</button>
         <button type="button" data-whatsapp-order
                 data-name="@p.Name"
                 data-brand="@p.Brand.Name"
@@ -105,8 +111,9 @@
                 data-msg-size="Zəhmət olmasa ölçü seçin"
                 data-msg-color="Zəhmət olmasa rəng seçin"
                 disabled="@soldOut"
+                aria-label="WhatsApp ilə sifariş et"
                 class="btn btn-whatsapp order-last h-14 shrink grow basis-full cursor-pointer px-4 text-[15px] sm:order-none sm:basis-0">
-          <svg class="icon-solid" width="22" height="22" aria-hidden="true"><use href="#i-whatsapp"></use></svg> WhatsApp ilə sifariş et
+          <svg class="icon-solid" width="22" height="22" aria-hidden="true"><use href="#i-whatsapp"></use></svg> WhatsApp
         </button>
         <button type="button" data-wishlist-toggle data-id="@p.Id" aria-pressed="false" aria-label="İstək siyahısına əlavə et" class="group/wish ml-auto grid h-14 w-14 shrink-0 cursor-pointer place-items-center rounded-full border border-line transition hover:border-ink sm:ml-0">
           <svg class="icon group-aria-pressed/wish:fill-sale group-aria-pressed/wish:text-sale" width="20" height="20" aria-hidden="true"><use href="#i-heart"></use></svg>

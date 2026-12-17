@@ -19,8 +19,18 @@ namespace Zapateria.DAL
             await SeedAdminAsync(scope.ServiceProvider, config, logger);
             await SeedSettingsAsync(db);
 
-            if (!await db.Sizes.AnyAsync()) await SeedCatalogAsync(db);
-            if (!await db.Slides.AnyAsync()) await SeedContentAsync(db);
+            // Şablondakı nümunə məhsullar, bloq, slaydlar və s. yalnız "SeedDemoData": true olanda yaradılır.
+            // Canlı (Production) bazada bu açar false qalmalıdır ki, müştərinin mağazasına saxta məlumat düşməsin.
+            if (config.GetValue<bool>("SeedDemoData"))
+            {
+                if (!await db.Sizes.AnyAsync()) await SeedCatalogAsync(db);
+                if (!await db.Slides.AnyAsync()) await SeedContentAsync(db);
+            }
+            else if (!await db.Sizes.AnyAsync())
+            {
+                // Boş mağaza üçün yalnız ölçü cədvəli və kateqoriyalar lazımdır (məhsul formu və menyu bunlarsız işləmir)
+                await SeedBaseCatalogAsync(db);
+            }
         }
 
         private static async Task SeedAdminAsync(IServiceProvider sp, IConfiguration config, ILogger logger)
@@ -60,7 +70,8 @@ namespace Zapateria.DAL
             await db.SaveChangesAsync();
         }
 
-        private static async Task SeedCatalogAsync(AppDbContext db)
+        // Boş mağaza üçün də lazım olan əsas sorğu cədvəlləri: ölçülər, rənglər, materiallar, kateqoriyalar
+        private static async Task SeedBaseCatalogAsync(AppDbContext db)
         {
             var sizes = Enumerable.Range(35, 12).Select(eu => new Size { Eu = eu }).ToList();
             db.Sizes.AddRange(sizes);
@@ -89,6 +100,23 @@ namespace Zapateria.DAL
             };
             db.Materials.AddRange(materials);
 
+            var men = new Category { Name = "Kişi", FilterKey = "gender", FilterValue = "men", DisplayOrder = 1, Image = "category-men.jpg" };
+            var women = new Category { Name = "Qadın", FilterKey = "gender", FilterValue = "women", DisplayOrder = 2, Image = "category-women.jpg" };
+            var sport = new Category { Name = "İdman", FilterKey = "style", FilterValue = "sport", DisplayOrder = 3, Image = "category-sport.jpg" };
+            var classic = new Category { Name = "Klassik", FilterKey = "style", FilterValue = "classic", DisplayOrder = 4, Image = "category-classic.jpg" };
+            db.Categories.AddRange(men, women, sport, classic);
+            await db.SaveChangesAsync();
+        }
+
+        private static async Task SeedCatalogAsync(AppDbContext db)
+        {
+            await SeedBaseCatalogAsync(db);
+            var sizes = await db.Sizes.ToListAsync();
+            var colors = await db.Colors.ToListAsync();
+            var materials = await db.Materials.ToListAsync();
+            var sport = await db.Categories.FirstAsync(c => c.FilterValue == "sport");
+            var classic = await db.Categories.FirstAsync(c => c.FilterValue == "classic");
+
             var brands = new List<Brand>
             {
                 new() { Name = "Valenti Milano", Origin = "IT" },
@@ -101,12 +129,6 @@ namespace Zapateria.DAL
                 new() { Name = "Porto Calçado", Origin = "PT" },
             };
             db.Brands.AddRange(brands);
-
-            var men = new Category { Name = "Kişi", FilterKey = "gender", FilterValue = "men", DisplayOrder = 1, Image = "category-men.jpg" };
-            var women = new Category { Name = "Qadın", FilterKey = "gender", FilterValue = "women", DisplayOrder = 2, Image = "category-women.jpg" };
-            var sport = new Category { Name = "İdman", FilterKey = "style", FilterValue = "sport", DisplayOrder = 3, Image = "category-sport.jpg" };
-            var classic = new Category { Name = "Klassik", FilterKey = "style", FilterValue = "classic", DisplayOrder = 4, Image = "category-classic.jpg" };
-            db.Categories.AddRange(men, women, sport, classic);
 
             await db.SaveChangesAsync();
 

@@ -26,7 +26,14 @@ namespace Zapateria.Areas.Admin.Controllers
                 OnSale = await products.CountAsync(p => p.OldPrice != null && p.OldPrice > p.Price),
                 Brands = await _context.Brands.CountAsync(),
                 Blogs = await _context.Blogs.CountAsync(),
+                NewOrders = await _context.Orders.CountAsync(o => o.Status == Zapateria.Models.OrderStatus.New),
             };
+
+            // Bu ay çatdırılmış sifarişlərin məbləği
+            var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            vm.MonthRevenue = await _context.Orders
+                .Where(o => o.Status == Zapateria.Models.OrderStatus.Delivered && o.CreatedAt >= monthStart)
+                .SumAsync(o => (decimal?)o.Total) ?? 0;
 
             vm.ByBrand = (await _context.Brands
                     .Select(b => new { b.Name, Count = b.Products.Count })

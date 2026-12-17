@@ -1,0 +1,18 @@
+@model OrderSuccessVM
+@{
+    ViewData["Title"] = "Sifariş qəbul olundu";
+    string text = $"Salam! Saytdan {Model.Number} nömrəli sifariş verdim.";
+}
+<section class="container-x grid min-h-[60vh] place-items-center py-24 text-center">
+  <div class="animate-fade-up">
+    <p class="eyebrow">Təşəkkür edirik</p>
+    <h1 class="display-lg mt-3">Sifarişiniz qəbul olundu</h1>
+    <p class="mt-4 text-lg">Sifariş nömrəsi: <strong>@Model.Number</strong></p>
+    <p class="mt-1 text-muted">@Model.ItemCount məhsul · Cəmi @Ui.Price(Model.Total)</p>
+    <p class="mx-auto mt-4 max-w-md text-muted">Operatorumuz sifarişi təsdiqləmək üçün qısa zamanda sizinlə əlaqə saxlayacaq.</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="https://wa.me/@Model.WhatsAppNumber?text=@Uri.EscapeDataString(text)" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp h-12 px-6">WhatsApp-da yaz</a>
+      <a href="~/shop" class="btn btn-outline h-12 px-6">Alış-verişə davam et</a>
+    </div>
+  </div>
+</section>

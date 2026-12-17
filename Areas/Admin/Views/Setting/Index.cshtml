@@ -39,6 +39,24 @@
       @Html.ValidationMessage("PromoButtonUrl", null, new { @class = "field-error block" })
     </section>
     <section class="card space-y-4 p-6">
+      <h2 class="font-bold">Sifariş və çatdırılma</h2>
+      <label class="block"><span class="label">Çatdırılma haqqı, ₼ (0 = pulsuz)</span><input type="text" name="DeliveryFee" value="@Model["DeliveryFee"]" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" class="input"></label>
+      @Html.ValidationMessage("DeliveryFee", null, new { @class = "field-error block" })
+      <label class="block"><span class="label">Checkout səhifəsindəki qeyd</span><textarea name="DeliveryNote" rows="2" class="input h-auto py-3">@Model["DeliveryNote"]</textarea></label>
+    </section>
+    <section class="card space-y-4 p-6">
+      <h2 class="font-bold">Haqqımızda səhifəsi</h2>
+      <p class="text-sm text-muted">Boş saxlanılan sahə səhifədə göstərilmir.</p>
+      <label class="block"><span class="label">Başlıq</span><input type="text" name="AboutTitle" value="@Model["AboutTitle"]" maxlength="120" class="input"></label>
+      <label class="block"><span class="label">Mətn (hər sətir ayrıca abzas)</span><textarea name="AboutText" rows="5" class="input h-auto py-3">@Model["AboutText"]</textarea></label>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="label">Təsis ili</span><input type="text" name="AboutFoundedYear" value="@Model["AboutFoundedYear"]" maxlength="10" class="input"></label>
+        <label class="block"><span class="label">Təsisçi</span><input type="text" name="AboutFounder" value="@Model["AboutFounder"]" maxlength="80" class="input"></label>
+      </div>
+      <label class="block"><span class="label">Sitat</span><textarea name="AboutQuote" rows="2" class="input h-auto py-3">@Model["AboutQuote"]</textarea></label>
+      <label class="block"><span class="label">Sitatın müəllifi</span><input type="text" name="AboutQuoteAuthor" value="@Model["AboutQuoteAuthor"]" maxlength="80" class="input"></label>
+    </section>
+    <section class="card space-y-4 p-6">
       <h2 class="font-bold">SEO</h2>
       <label class="block"><span class="label">Meta title</span><input type="text" name="MetaTitle" value="@Model["MetaTitle"]" class="input"></label>
       <label class="block"><span class="label">Meta description</span><textarea name="MetaDescription" rows="3" class="input h-auto py-3">@Model["MetaDescription"]</textarea></label>

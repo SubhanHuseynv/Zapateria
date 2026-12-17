@@ -1,0 +1,98 @@
+@model Order
+@{
+    ViewData["Title"] = $"Sifariş {Model.Number}";
+    string phoneDigits = new string(Model.Phone.Where(char.IsDigit).ToArray());
+    // 055... → 99455... (WhatsApp beynəlxalq format tələb edir)
+    string waNumber = phoneDigits.StartsWith("0") ? "994" + phoneDigits[1..] : phoneDigits;
+}
+<partial name="_PageHeader" model='($"Sifariş {Model.Number}", "Sifarişlər", "Order", (string?)null, false)' />
+<div class="grid items-start gap-6 xl:grid-cols-3">
+  <div class="space-y-6 xl:col-span-2">
+    <section class="card overflow-x-auto p-6">
+      <h2 class="mb-4 font-bold">Məhsullar</h2>
+      <table class="w-full text-sm">
+        <thead class="border-b border-line text-left text-xs uppercase tracking-wider text-muted">
+          <tr><th scope="col" class="p-2">Məhsul</th><th scope="col" class="p-2">Ölçü / rəng</th><th scope="col" class="p-2">Qiymət</th><th scope="col" class="p-2">Say</th><th scope="col" class="p-2 text-right">Cəmi</th></tr>
+        </thead>
+        <tbody>
+          @foreach (var item in Model.Items)
+          {
+            <tr class="border-b border-line/60 last:border-0">
+              <td class="p-2">
+                <div class="flex items-center gap-3">
+                  <img src="~/assets/images/products/@item.Image" alt="" loading="lazy" class="h-11 w-11 shrink-0 rounded-lg bg-mist object-cover">
+                  <span>
+                    @if (item.ProductId != null)
+                    {
+                      <a asp-controller="Product" asp-action="Edit" asp-route-id="@item.ProductId" class="block font-semibold hover:underline">@item.ProductName</a>
+                    }
+                    else
+                    {
+                      <span class="block font-semibold">@item.ProductName</span>
+                    }
+                    <span class="text-xs text-muted">@item.Sku</span>
+                  </span>
+                </div>
+              </td>
+              <td class="p-2">@item.Size@(item.ColorName != null ? $" · {item.ColorName}" : "")</td>
+              <td class="p-2">@Ui.Price(item.UnitPrice)</td>
+              <td class="p-2">@item.Quantity</td>
+              <td class="p-2 text-right font-semibold">@Ui.Price(item.LineTotal)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <dl class="ml-auto mt-4 grid max-w-xs grid-cols-2 gap-y-3 text-sm">
+        <dt class="text-muted">Məhsullar</dt><dd class="text-right">@Ui.Price(Model.Subtotal)</dd>
+        <dt class="text-muted">Çatdırılma</dt><dd class="text-right">@(Model.DeliveryFee > 0 ? Ui.Price(Model.DeliveryFee) : "Pulsuz")</dd>
+        <dt class="font-bold">Cəmi</dt><dd class="text-right text-lg font-extrabold">@Ui.Price(Model.Total)</dd>
+      </dl>
+    </section>
+
+    <section class="card space-y-4 p-6 text-sm">
+      <h2 class="font-bold">Müştəri</h2>
+      <p><span class="text-muted">Ad:</span> <strong>@Model.CustomerName</strong></p>
+      <p>
+        <span class="text-muted">Telefon:</span> <a href="@Ui.TelHref(Model.Phone)" class="font-semibold hover:underline">@Model.Phone</a>
+        @if (waNumber.Length >= 9)
+        {
+          <a href="https://wa.me/@waNumber?text=@Uri.EscapeDataString($"Salam, {Model.CustomerName}! {Model.Number} nömrəli sifarişiniz barədə yazırıq.")" target="_blank" rel="noopener noreferrer" class="ml-1 font-semibold text-emerald-700 hover:underline">WhatsApp</a>
+        }
+      </p>
+      <p><span class="text-muted">Ünvan:</span> @Model.Address</p>
+      @if (!string.IsNullOrWhiteSpace(Model.Note))
+      {
+        <p><span class="text-muted">Müştərinin qeydi:</span> @Model.Note</p>
+      }
+      <p class="text-muted">Tarix: @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")@(Model.UpdatedAt != null ? $" · son dəyişiklik: {Model.UpdatedAt:dd.MM.yyyy HH:mm}" : "")</p>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <form asp-action="Update" asp-route-id="@Model.Id" method="post" class="card space-y-4 p-6">
+      <h2 class="font-bold">Status</h2>
+      <p>Hazırkı: <span class="badge @Ui.OrderStatusClass(Model.Status)">@Ui.OrderStatusName(Model.Status)</span></p>
+      <label class="block"><span class="label">Yeni status</span>
+        <select name="status" class="input">
+          @foreach (var st in Ui.OrderStatuses)
+          {
+            <option value="@st.Key" selected="@(st.Key == Model.Status)">@st.Value</option>
+          }
+        </select>
+      </label>
+      <label class="block"><span class="label">Daxili qeyd (müştəri görmür)</span>
+        <textarea name="adminNote" rows="3" maxlength="1000" class="input h-auto py-3">@Model.AdminNote</textarea>
+      </label>
+      <button type="submit" class="btn btn-dark h-10 w-full cursor-pointer">Yadda saxla</button>
+    </form>
+
+    @if (Model.Status == OrderStatus.Cancelled)
+    {
+      <form asp-action="Delete" method="post" data-confirm="@Model.Number silinsin? Bu əməliyyat geri qaytarılmır." class="card p-6">
+        <input type="hidden" name="id" value="@Model.Id">
+        <p class="mb-3 text-sm text-muted">Ləğv edilmiş sifariş (məs. spam və ya test) tamamilə silinə bilər.</p>
+        <button type="submit" class="btn btn-outline h-10 w-full cursor-pointer text-sale">Sifarişi sil</button>
+      </form>
+    }
+  </aside>
+</div>

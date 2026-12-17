@@ -1,0 +1,62 @@
+@model CheckoutVM
+@{
+    ViewData["Title"] = "Sifarişi rəsmiləşdir";
+    var crumbs = new List<(string, string?)> { ("Səbət", Url.Content("~/cart")), ("Sifariş", null) };
+    var cart = Model.Cart;
+}
+<partial name="_Breadcrumb" model="crumbs" />
+<div class="container-x py-8">
+  <h1 class="display-lg mb-8">Sifarişi rəsmiləşdir</h1>
+  <div class="grid items-start gap-10 xl:grid-cols-3">
+    <form asp-action="Checkout" method="post" novalidate class="space-y-6 xl:col-span-2">
+      @if (!ViewData.ModelState.IsValid)
+      {
+        <div role="alert" class="admin-alert admin-alert-danger">Zəhmət olmasa qırmızı ilə qeyd olunan sahələri düzəldin.</div>
+      }
+      <label class="block">
+        <span class="label">Ad və soyad</span>
+        <input asp-for="CustomerName" autocomplete="name" maxlength="100" class="input">
+        <span asp-validation-for="CustomerName" class="field-error block"></span>
+      </label>
+      <label class="block">
+        <span class="label">Telefon</span>
+        <input asp-for="Phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="055 123 45 67" maxlength="30" class="input">
+        <span asp-validation-for="Phone" class="field-error block"></span>
+      </label>
+      <label class="block">
+        <span class="label">Çatdırılma ünvanı</span>
+        <textarea asp-for="Address" rows="3" autocomplete="street-address" maxlength="300" class="input h-auto py-3"></textarea>
+        <span asp-validation-for="Address" class="field-error block"></span>
+      </label>
+      <label class="block">
+        <span class="label">Qeyd (istəyə görə)</span>
+        <textarea asp-for="Note" rows="2" maxlength="500" class="input h-auto py-3"></textarea>
+        <span asp-validation-for="Note" class="field-error block"></span>
+      </label>
+      @if (!string.IsNullOrWhiteSpace(cart.DeliveryNote))
+      {
+        <p class="text-sm text-muted">@cart.DeliveryNote</p>
+      }
+      <p class="text-sm text-muted">Ödəniş çatdırılma zamanı edilir. Sifariş verməklə <a href="~/terms" class="underline">istifadə şərtləri</a> və <a href="~/privacy" class="underline">gizlilik siyasəti</a> ilə razılaşırsınız.</p>
+      <button type="submit" class="btn btn-dark h-12 w-full cursor-pointer px-6">Sifariş ver · @Ui.Price(cart.Total)</button>
+    </form>
+
+    <aside class="card self-start p-6">
+      <h2 class="text-lg font-bold">Səbətiniz</h2>
+      <ul class="mt-4 space-y-4 text-sm">
+        @foreach (var item in cart.ValidItems)
+        {
+          <li class="flex justify-between gap-3">
+            <span>@item.Name <span class="text-muted">· @item.Size@(item.ColorName != null ? $" · {item.ColorName}" : "") × @item.Quantity</span></span>
+            <span class="shrink-0 font-semibold">@Ui.Price(item.LineTotal)</span>
+          </li>
+        }
+      </ul>
+      <dl class="mt-4 grid grid-cols-2 gap-y-3 border-t border-line pt-5 text-sm">
+        <dt class="text-muted">Çatdırılma</dt><dd class="text-right font-semibold">@(cart.DeliveryFee > 0 ? Ui.Price(cart.DeliveryFee) : "Pulsuz")</dd>
+        <dt class="font-bold">Cəmi</dt><dd class="text-right text-lg font-extrabold">@Ui.Price(cart.Total)</dd>
+      </dl>
+      <a href="~/cart" class="mt-4 block text-center text-sm font-semibold underline-offset-4 hover:underline">Səbətə qayıt</a>
+    </aside>
+  </div>
+</div>

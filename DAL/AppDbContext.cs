@@ -22,6 +22,8 @@ namespace Zapateria.DAL
         public DbSet<Faq> Faqs { get; set; }
         public DbSet<CompanyValue> Values { get; set; }
         public DbSet<Setting> Settings { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -55,6 +57,29 @@ namespace Zapateria.DAL
             builder.Entity<Brand>().HasIndex(x => x.Name).IsUnique();
             builder.Entity<Faq>().HasIndex(x => x.Slug).IsUnique();
             builder.Entity<CompanyValue>().ToTable("Values");
+
+            builder.Entity<Order>(o =>
+            {
+                o.Property(x => x.CustomerName).HasMaxLength(100);
+                o.Property(x => x.Phone).HasMaxLength(30);
+                o.Property(x => x.Address).HasMaxLength(300);
+                o.Property(x => x.Note).HasMaxLength(500);
+                o.Property(x => x.AdminNote).HasMaxLength(1000);
+                o.Property(x => x.Subtotal).HasPrecision(10, 2);
+                o.Property(x => x.DeliveryFee).HasPrecision(10, 2);
+                o.Property(x => x.Total).HasPrecision(10, 2);
+                o.HasIndex(x => x.Status);
+                o.HasMany(x => x.Items).WithOne(i => i.Order).HasForeignKey(i => i.OrderId).OnDelete(DeleteBehavior.Cascade);
+            });
+            builder.Entity<OrderItem>(i =>
+            {
+                i.Property(x => x.ProductName).HasMaxLength(150);
+                i.Property(x => x.Sku).HasMaxLength(40);
+                i.Property(x => x.ColorName).HasMaxLength(40);
+                i.Property(x => x.UnitPrice).HasPrecision(10, 2);
+                // Məhsul silinsə sifariş tarixçəsi qalır
+                i.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.SetNull);
+            });
         }
     }
 }

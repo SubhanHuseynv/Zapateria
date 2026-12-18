@@ -17,6 +17,7 @@ namespace Zapateria.DAL
         public DbSet<ProductColor> ProductColors { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Brand> Brands { get; set; }
+        public DbSet<Country> Countries { get; set; }
         public DbSet<Color> Colors { get; set; }
         public DbSet<Size> Sizes { get; set; }
         public DbSet<Material> Materials { get; set; }
@@ -60,6 +61,20 @@ namespace Zapateria.DAL
             builder.Entity<Color>().HasIndex(x => x.Key).IsUnique();
             builder.Entity<Material>().HasIndex(x => x.Name).IsUnique();
             builder.Entity<Brand>().HasIndex(x => x.Name).IsUnique();
+
+            // Ölkə kodu alternativ açardır: Brand.Origin və Product.Origin ona xarici açarla bağlanır.
+            // İstifadə olunan ölkə silinə bilməz (Restrict).
+            builder.Entity<Country>(c =>
+            {
+                c.Property(x => x.Code).HasMaxLength(2);
+                c.Property(x => x.Name).HasMaxLength(60);
+                c.HasAlternateKey(x => x.Code);
+                c.HasIndex(x => x.Name).IsUnique();
+            });
+            builder.Entity<Brand>().HasOne(x => x.Country).WithMany().HasForeignKey(x => x.Origin)
+                .HasPrincipalKey(c => c.Code).OnDelete(DeleteBehavior.Restrict);
+            builder.Entity<Product>().HasOne(x => x.Country).WithMany().HasForeignKey(x => x.Origin)
+                .HasPrincipalKey(c => c.Code).OnDelete(DeleteBehavior.Restrict);
             builder.Entity<Faq>().HasIndex(x => x.Slug).IsUnique();
             builder.Entity<CompanyValue>().ToTable("Values");
 

@@ -7,7 +7,8 @@ namespace Zapateria.Models
         public string Sku { get; set; } = null!;
         public string Slug { get; set; } = null!;
         public string Gender { get; set; } = "men";   // "men" / "women"
-        public string Origin { get; set; } = "IT";    // ölkə kodu: IT, ES, PT, DE, FR, DK
+        public string Origin { get; set; } = "IT";    // ölkə kodu (Country.Code)
+        public Country? Country { get; set; }
         public decimal Price { get; set; }
         public decimal? OldPrice { get; set; }
         public string MainImage { get; set; } = null!;

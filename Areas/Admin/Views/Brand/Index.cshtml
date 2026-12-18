@@ -28,7 +28,7 @@
               <span class="font-semibold hover:underline">@b.Name</span>
             </a>
           </td>
-          <td class="p-3">@Ui.OriginName(b.Origin)</td>
+          <td class="p-3">@(b.Country?.Name ?? b.Origin)</td>
           <td class="p-3">@(counts.TryGetValue(b.Id, out var n) ? n : 0)</td>
           <td class="p-3"><partial name="_StatusBadge" model='(b.IsActive, "Aktiv", "Deaktiv")' /></td>
           <partial name="_RowActions" model="(b.Id, b.Name, true)" />

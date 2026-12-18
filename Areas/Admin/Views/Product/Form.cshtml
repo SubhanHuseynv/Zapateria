@@ -110,12 +110,13 @@
         <span asp-validation-for="CategoryId" class="field-error block"></span>
         <label class="block"><span class="label">İstehsal ölkəsi</span>
           <select name="Origin" class="input">
-            @foreach (var o in Ui.Origins)
+            @foreach (var c in Model.Countries)
             {
-              <option value="@o.Key" selected="@(Model.Origin == o.Key)">@o.Value</option>
+              <option value="@c.Code" selected="@(Model.Origin == c.Code)">@c.Name</option>
             }
           </select>
         </label>
+        <span asp-validation-for="Origin" class="field-error block"></span>
       </section>
       <section class="card space-y-4 p-6">
         <h2 class="font-bold">Qiymət və endirim</h2>

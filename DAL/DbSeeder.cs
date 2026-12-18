@@ -165,6 +165,9 @@ namespace Zapateria.DAL
                 ("Qaçış krossovkası Alba Firenze Rimini", "Alba Firenze", "men", "sport", 129, null, "men-sport-6.jpg", "men-sport-3.jpg", Array.Empty<string>(), "Tekstil", new[] { "black", "grey" }, new[] { 42, 43 }),
             };
 
+            // Ölkələr AddCountries migration-ı ilə yaradılır (admin → Ölkələr bölməsindən idarə olunur)
+            var countryNames = await db.Countries.ToDictionaryAsync(c => c.Code, c => c.Name);
+
             for (int i = 0; i < data.Length; i++)
             {
                 var d = data[i];
@@ -174,7 +177,7 @@ namespace Zapateria.DAL
                 var product = new Product
                 {
                     Name = d.Name,
-                    Description = $"{Ui.OriginName(brand.Origin)} emalatxanasında əl ilə hazırlanmış model. Material: {M(d.Mat).Name.ToLowerInvariant()}. Yüngül, rahat və uzunömürlü — hər addımda premium hiss.",
+                    Description = $"{countryNames.GetValueOrDefault(brand.Origin, brand.Origin)} emalatxanasında əl ilə hazırlanmış model. Material: {M(d.Mat).Name.ToLowerInvariant()}. Yüngül, rahat və uzunömürlü — hər addımda premium hiss.",
                     Sku = $"ZP-{number:0000}",
                     Slug = $"{Ui.Slugify(d.Name)}-{number}",
                     Gender = d.Gender,

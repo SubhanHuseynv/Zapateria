@@ -23,16 +23,24 @@ namespace Zapateria.Areas.Admin.Controllers
         {
             ViewBag.Counts = await _context.Products.GroupBy(p => p.BrandId)
                 .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count);
-            return View(await _context.Brands.OrderBy(b => b.Name).ToListAsync());
+            return View(await _context.Brands.Include(b => b.Country).OrderBy(b => b.Name).ToListAsync());
         }
 
-        public IActionResult Create() => View("Form", new Brand());
+        public async Task<IActionResult> Create()
+        {
+            await FillCountriesAsync(null);
+            return View("Form", new Brand());
+        }
 
         [HttpPost]
         public async Task<IActionResult> Create(Brand form, IFormFile? logo)
         {
-            await ValidateAsync(form, logo);
-            if (!ModelState.IsValid) return View("Form", form);
+            await ValidateAsync(form, logo, null);
+            if (!ModelState.IsValid)
+            {
+                await FillCountriesAsync(null);
+                return View("Form", form);
+            }
 
             Brand brand = new() { Name = form.Name.Trim(), Origin = form.Origin, IsActive = form.IsActive };
             if (logo != null) brand.Logo = await logo.CreateFileAsync(ImageRoot);
@@ -47,6 +55,7 @@ namespace Zapateria.Areas.Admin.Controllers
             if (id is null or < 1) return BadRequest();
             var brand = await _context.Brands.FindAsync(id);
             if (brand is null) return NotFound();
+            await FillCountriesAsync(brand.Origin);
             return View("Form", brand);
         }
 
@@ -57,10 +66,11 @@ namespace Zapateria.Areas.Admin.Controllers
             if (brand is null) return NotFound();
 
             form.Id = id;
-            await ValidateAsync(form, logo);
+            await ValidateAsync(form, logo, brand.Origin);
             if (!ModelState.IsValid)
             {
                 form.Logo = brand.Logo;
+                await FillCountriesAsync(brand.Origin);
                 return View("Form", form);
             }
 
@@ -94,9 +104,14 @@ namespace Zapateria.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task ValidateAsync(Brand form, IFormFile? logo)
+        // Seçimdə aktiv ölkələr + brendin hazırkı ölkəsi (deaktiv olsa belə) göstərilir
+        private async Task FillCountriesAsync(string? current) =>
+            ViewBag.Countries = await _context.Countries.Where(c => c.IsActive || c.Code == current).OrderBy(c => c.Name).ToListAsync();
+
+        private async Task ValidateAsync(Brand form, IFormFile? logo, string? currentOrigin)
         {
-            if (!Ui.Origins.ContainsKey(form.Origin ?? "")) ModelState.AddModelError(nameof(form.Origin), "Ölkə düzgün deyil");
+            if (!await _context.Countries.AnyAsync(c => c.Code == form.Origin && (c.IsActive || c.Code == currentOrigin)))
+                ModelState.AddModelError(nameof(form.Origin), "Ölkə düzgün deyil");
             if (!string.IsNullOrWhiteSpace(form.Name) && await _context.Brands.AnyAsync(b => b.Name == form.Name.Trim() && b.Id != form.Id))
                 ModelState.AddModelError(nameof(form.Name), "Bu adda brend artıq var");
             string? error = logo?.ValidateImage();

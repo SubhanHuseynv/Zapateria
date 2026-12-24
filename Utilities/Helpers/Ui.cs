@@ -8,16 +8,6 @@ namespace Zapateria.Utilities.Helpers
     // Görünüşlərdə istifadə olunan kiçik köməkçilər
     public static class Ui
     {
-        public static readonly Dictionary<string, string> Origins = new()
-        {
-            ["IT"] = "İtaliya",
-            ["ES"] = "İspaniya",
-            ["PT"] = "Portuqaliya",
-            ["DE"] = "Almaniya",
-            ["FR"] = "Fransa",
-            ["DK"] = "Danimarka",
-        };
-
         public static readonly Dictionary<string, string> Genders = new()
         {
             ["men"] = "Kişi",
@@ -29,9 +19,6 @@ namespace Zapateria.Utilities.Helpers
             "yanvar", "fevral", "mart", "aprel", "may", "iyun",
             "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"
         };
-
-        public static string OriginName(string? code) =>
-            code != null && Origins.TryGetValue(code, out var name) ? name : code ?? "";
 
         public static readonly Dictionary<Zapateria.Models.OrderStatus, string> OrderStatuses = new()
         {

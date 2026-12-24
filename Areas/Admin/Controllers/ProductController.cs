@@ -220,7 +220,8 @@ namespace Zapateria.Areas.Admin.Controllers
                 ModelState.AddModelError("", "Ən azı bir ölçü seçin — ölçüsüz məhsul saytda “Bitib” görünür və sifariş verilə bilmir.");
             if (!Ui.Genders.ContainsKey(vm.Gender ?? ""))
                 ModelState.AddModelError(nameof(vm.Gender), "Cins düzgün deyil");
-            if (!Ui.Origins.ContainsKey(vm.Origin ?? ""))
+            string? currentOrigin = existing?.Origin;
+            if (!await _context.Countries.AnyAsync(c => c.Code == vm.Origin && (c.IsActive || c.Code == currentOrigin)))
                 ModelState.AddModelError(nameof(vm.Origin), "Ölkə düzgün deyil");
             if (vm.BrandId.HasValue && !await _context.Brands.AnyAsync(b => b.Id == vm.BrandId))
                 ModelState.AddModelError(nameof(vm.BrandId), "Belə brend yoxdur");
@@ -293,6 +294,9 @@ namespace Zapateria.Areas.Admin.Controllers
         private async Task FillLookupsAsync(ProductFormVM vm, Product? product)
         {
             vm.Brands = await _context.Brands.OrderBy(b => b.Name).ToListAsync();
+            // Aktiv ölkələr + məhsulun hazırkı ölkəsi (deaktiv olsa belə)
+            string? currentOrigin = product?.Origin;
+            vm.Countries = await _context.Countries.Where(c => c.IsActive || c.Code == currentOrigin).OrderBy(c => c.Name).ToListAsync();
             vm.Categories = await _context.Categories.Where(c => c.FilterKey == "style").OrderBy(c => c.DisplayOrder).ToListAsync();
             int? currentMaterial = product?.MaterialId;
             vm.Materials = await _context.Materials.Where(m => m.IsActive || m.Id == currentMaterial).OrderBy(m => m.Name).ToListAsync();

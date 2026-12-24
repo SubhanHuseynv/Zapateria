@@ -1,6 +1,7 @@
 @model Brand
 @{
     bool isNew = Model.Id == 0;
+    var countries = (List<Country>)ViewBag.Countries;
     ViewData["Title"] = isNew ? "Yeni brend" : Model.Name;
 }
 <partial name="_PageHeader" model='((string)ViewData["Title"]!, "Brendlər", "Brand", (string?)null, true)' />
@@ -11,12 +12,13 @@
     <span asp-validation-for="Name" class="field-error block"></span>
     <label class="block"><span class="label">Ölkə</span>
       <select name="Origin" class="input">
-        @foreach (var o in Ui.Origins)
+        @foreach (var c in countries)
         {
-          <option value="@o.Key" selected="@(Model.Origin == o.Key)">@o.Value</option>
+          <option value="@c.Code" selected="@(Model.Origin == c.Code)">@c.Name</option>
         }
       </select>
     </label>
+    <span asp-validation-for="Origin" class="field-error block"></span>
     <div>
       <label class="block"><span class="label">Loqo (istəyə görə)</span><input type="file" name="logo" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="preview-logo" class="file-input"></label>
       <span asp-validation-for="Logo" class="field-error block"></span>

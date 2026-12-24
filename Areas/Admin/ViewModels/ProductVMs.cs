@@ -67,6 +67,7 @@ namespace Zapateria.Areas.Admin.ViewModels
         public string? ExistingHoverImage { get; set; }
         public List<string> ExistingImages { get; set; } = new();
         public List<Brand> Brands { get; set; } = new();
+        public List<Country> Countries { get; set; } = new();
         public List<Category> Categories { get; set; } = new();
         public List<Material> Materials { get; set; } = new();
         public List<Color> Colors { get; set; } = new();

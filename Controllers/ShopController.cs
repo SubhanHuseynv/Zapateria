@@ -112,6 +112,7 @@ namespace Zapateria.Controllers
         {
             Product? product = await _context.Products.AsNoTracking()
                 .Include(p => p.Brand)
+                .Include(p => p.Country)
                 .Include(p => p.Category)
                 .Include(p => p.Material)
                 .Include(p => p.Images)

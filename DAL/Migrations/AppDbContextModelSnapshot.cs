@@ -312,6 +312,8 @@ namespace Zapateria.DAL.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
+                    b.HasIndex("Origin");
+
                     b.ToTable("Brands");
                 });
 
@@ -452,6 +454,38 @@ namespace Zapateria.DAL.Migrations
                     b.HasIndex("IsRead");
 
                     b.ToTable("ContactMessages");
+                });
+
+            modelBuilder.Entity("Zapateria.Models.Country", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Countries");
                 });
 
             modelBuilder.Entity("Zapateria.Models.Faq", b =>
@@ -715,6 +749,8 @@ namespace Zapateria.DAL.Migrations
 
                     b.HasIndex("MaterialId");
 
+                    b.HasIndex("Origin");
+
                     b.HasIndex("Sku")
                         .IsUnique();
 
@@ -920,6 +956,18 @@ namespace Zapateria.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Zapateria.Models.Brand", b =>
+                {
+                    b.HasOne("Zapateria.Models.Country", "Country")
+                        .WithMany()
+                        .HasForeignKey("Origin")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Country");
+                });
+
             modelBuilder.Entity("Zapateria.Models.OrderItem", b =>
                 {
                     b.HasOne("Zapateria.Models.Order", "Order")
@@ -957,9 +1005,18 @@ namespace Zapateria.DAL.Migrations
                         .HasForeignKey("MaterialId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Zapateria.Models.Country", "Country")
+                        .WithMany()
+                        .HasForeignKey("Origin")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Brand");
 
                     b.Navigation("Category");
+
+                    b.Navigation("Country");
 
                     b.Navigation("Material");
                 });

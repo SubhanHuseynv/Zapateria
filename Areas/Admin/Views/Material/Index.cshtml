@@ -59,7 +59,7 @@
 <p class="mt-3 text-xs text-muted">Deaktiv material yeni məhsullarda seçilə bilmir, amma onu artıq istifadə edən məhsullarda qalır. İstifadə olunan material silinmir.</p>
 
 @section AfterMain {
-<!-- Material forması: əlavə və redaktə üçün ortaqdır (Id = 0 — yeni) -->
+@* Material forması: əlavə və redaktə üçün ortaqdır (Id = 0 — yeni) *@
 <dialog id="material-dialog" aria-labelledby="material-dialog-title" class="material-dialog" data-open-on-load="@(openDialog ? "true" : null)">
   <form asp-action="Save" method="post" class="space-y-4 p-6">
     <div class="flex items-center justify-between gap-3">
@@ -85,28 +85,4 @@
     </div>
   </form>
 </dialog>
-<script>
-  // Modalı açır: "Yeni" boş forma ilə, "Redaktə" sətirdəki data-* ilə doldurulur
-  (function () {
-    var dialog = document.getElementById('material-dialog');
-    var form = dialog.querySelector('form');
-    var title = dialog.querySelector('[data-material-form-title]');
-    var clearErrors = function () { dialog.querySelectorAll('.field-error').forEach(function (e) { e.textContent = ''; }); };
-    var open = function (data) {
-      clearErrors();
-      form.elements.Id.value = data.id || 0;
-      form.elements.Name.value = data.name || '';
-      form.elements.Description.value = data.description || '';
-      form.querySelector('input[type=checkbox][name=IsActive]').checked = data.active !== 'false';
-      title.textContent = data.id ? 'Materialı redaktə et' : 'Yeni material';
-      dialog.showModal();
-      form.elements.Name.focus();
-    };
-    document.querySelector('[data-material-new]').addEventListener('click', function () { open({}); });
-    document.querySelectorAll('[data-material-edit]').forEach(function (b) {
-      b.addEventListener('click', function () { open(b.dataset); });
-    });
-    if (dialog.dataset.openOnLoad) dialog.showModal();
-  })();
-</script>
 }

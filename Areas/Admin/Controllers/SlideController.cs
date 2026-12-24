@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
 using Zapateria.Models;
+using Zapateria.Utilities.Helpers;
 using Zapateria.Utilities.Extensions;
 
 namespace Zapateria.Areas.Admin.Controllers
@@ -102,7 +103,7 @@ namespace Zapateria.Areas.Admin.Controllers
             if (error != null) ModelState.AddModelError(nameof(form.Image), error);
             // Yalnız daxili (/...) və ya https linkləri
             foreach (var (url, key) in new[] { (form.Button1Url, nameof(form.Button1Url)), (form.Button2Url, nameof(form.Button2Url)) })
-                if (!string.IsNullOrWhiteSpace(url) && !url.StartsWith("/") && !url.StartsWith("https://"))
+                if (!string.IsNullOrWhiteSpace(url) && !Ui.IsSafeLink(url))
                     ModelState.AddModelError(key, "Link “/” və ya “https://” ilə başlamalıdır");
         }
     }

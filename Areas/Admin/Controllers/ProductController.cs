@@ -27,8 +27,8 @@ namespace Zapateria.Areas.Admin.Controllers
             IQueryable<Product> query = _context.Products;
             if (!string.IsNullOrWhiteSpace(q))
             {
-                string pattern = $"%{q.Trim()}%";
-                query = query.Where(p => EF.Functions.ILike(p.Name, pattern) || EF.Functions.ILike(p.Sku, pattern) || EF.Functions.ILike(p.Brand.Name, pattern));
+                string pattern = Ui.LikePattern(q);
+                query = query.Where(p => EF.Functions.ILike(p.Name, pattern, "\\") || EF.Functions.ILike(p.Sku, pattern, "\\") || EF.Functions.ILike(p.Brand.Name, pattern, "\\"));
             }
             query = filter switch
             {
@@ -218,9 +218,9 @@ namespace Zapateria.Areas.Admin.Controllers
                 ModelState.AddModelError(nameof(vm.OldPrice), "Köhnə qiymət yeni qiymətdən böyük olmalıdır");
             if (!vm.Sizes.Any(s => s.IsSelected))
                 ModelState.AddModelError("", "Ən azı bir ölçü seçin — ölçüsüz məhsul saytda “Bitib” görünür və sifariş verilə bilmir.");
-            if (!Ui.Genders.ContainsKey(vm.Gender))
+            if (!Ui.Genders.ContainsKey(vm.Gender ?? ""))
                 ModelState.AddModelError(nameof(vm.Gender), "Cins düzgün deyil");
-            if (!Ui.Origins.ContainsKey(vm.Origin))
+            if (!Ui.Origins.ContainsKey(vm.Origin ?? ""))
                 ModelState.AddModelError(nameof(vm.Origin), "Ölkə düzgün deyil");
             if (vm.BrandId.HasValue && !await _context.Brands.AnyAsync(b => b.Id == vm.BrandId))
                 ModelState.AddModelError(nameof(vm.BrandId), "Belə brend yoxdur");
@@ -280,7 +280,7 @@ namespace Zapateria.Areas.Admin.Controllers
                 product.ProductColors.Add(new ProductColor { ColorId = colorId });
 
             var validSizeIds = await _context.Sizes.Select(s => s.Id).ToListAsync();
-            var selected = vm.Sizes.Where(s => s.IsSelected && validSizeIds.Contains(s.SizeId)).ToList();
+            var selected = vm.Sizes.DistinctBy(s => s.SizeId).Where(s => s.IsSelected && validSizeIds.Contains(s.SizeId)).ToList();
             product.ProductSizes.RemoveAll(ps => !selected.Any(s => s.SizeId == ps.SizeId));
             foreach (var s in selected)
             {
@@ -306,7 +306,7 @@ namespace Zapateria.Areas.Admin.Controllers
             }
 
             // POST-dan qayıdanda seçimləri saxla, yoxsa bazadan doldur
-            var posted = vm.Sizes.ToDictionary(s => s.SizeId);
+            var posted = vm.Sizes.DistinctBy(s => s.SizeId).ToDictionary(s => s.SizeId);
             var sizes = await _context.Sizes.OrderBy(s => s.Eu).ToListAsync();
             vm.Sizes = sizes.Select(s =>
             {

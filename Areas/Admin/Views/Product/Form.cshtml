@@ -18,7 +18,7 @@
         <span asp-validation-for="Name" class="field-error block"></span>
         <label class="block"><span class="label">Təsvir</span><textarea name="Description" rows="4" required class="input h-auto py-3">@Model.Description</textarea></label>
         <span asp-validation-for="Description" class="field-error block"></span>
-        <!-- Deaktiv material yalnız artıq seçilibsə göstərilir -->
+        @* Deaktiv material yalnız artıq seçilibsə göstərilir *@
         <label class="block"><span class="label">Material</span>
           <select name="MaterialId" class="input">
             <option value="">— Material seçin —</option>

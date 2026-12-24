@@ -6,7 +6,7 @@
 <div class="container-x py-12">
   <h1 class="display-lg mb-8">İstək siyahısı</h1>
 
-  <!-- Kartları server "wishlist" cookie-sinə görə çap edir; JS siyahıda olmayan kartları gizlədir -->
+  @* Kartları server "wishlist" cookie-sinə görə çap edir; JS siyahıda olmayan kartları gizlədir *@
   <ul data-wishlist-list hidden="@(Model.Count == 0)" class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
     @foreach (var p in Model)
     {

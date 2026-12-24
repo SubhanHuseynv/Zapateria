@@ -50,9 +50,9 @@ namespace Zapateria.Areas.Admin.ViewModels
         [Required(ErrorMessage = "Kateqoriya seçin")]
         public int? CategoryId { get; set; }
         public string Origin { get; set; } = "IT";
-        [Required(ErrorMessage = "Qiymət mütləqdir"), Range(0, 100000, ErrorMessage = "Qiymət düzgün deyil")]
+        [Required(ErrorMessage = "Qiymət mütləqdir"), Range(0.0, 100000.0, ErrorMessage = "Qiymət düzgün deyil")]
         public decimal? Price { get; set; }
-        [Range(0, 100000, ErrorMessage = "Köhnə qiymət düzgün deyil")]
+        [Range(0.0, 100000.0, ErrorMessage = "Köhnə qiymət düzgün deyil")]
         public decimal? OldPrice { get; set; }
         public List<int> ColorIds { get; set; } = new();
         public List<ProductSizeInputVM> Sizes { get; set; } = new();

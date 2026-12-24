@@ -7,6 +7,8 @@ namespace Zapateria.Areas.Admin.Controllers
     // Bütün admin controller-ləri yalnız "Admin" roluna açıqdır
     [Area("Admin")]
     [Authorize(Roles = DbSeeder.AdminRole)]
+    [AdminAudit]
+    [AdminDbError]
     public abstract class AdminBaseController : Controller
     {
         protected void Success(string message) => TempData["Success"] = message;

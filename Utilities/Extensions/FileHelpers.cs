@@ -88,7 +88,14 @@ namespace Zapateria.Utilities.Extensions
             // Fayl adında qovluq ayırıcısı ola bilməz: "../" ilə başqa qovluqdakı faylı silməyin qarşısı alınır
             if (fileName != Path.GetFileName(fileName)) return;
             string path = Path.Combine(Path.Combine(roots), fileName);
-            if (File.Exists(path)) File.Delete(path);
+            try
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Fayl həmin an oxunursa (Windows) silinmir: artıq qalan şəkil admin əməliyyatını pozmamalıdır
+            }
         }
     }
 }

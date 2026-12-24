@@ -14,7 +14,10 @@ namespace Zapateria.DAL
         {
             using var scope = services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            // Cədvəl dəyişiklikləri böyük bazada adi sorğudan uzun çəkə bilər
+            db.Database.SetCommandTimeout(TimeSpan.FromMinutes(5));
             await db.Database.MigrateAsync();
+            db.Database.SetCommandTimeout((int?)null);
 
             await SeedAdminAsync(scope.ServiceProvider, config, logger);
             await SeedSettingsAsync(db);

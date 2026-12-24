@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
@@ -9,11 +10,19 @@ namespace Zapateria.Areas.Admin.Controllers
 {
     public class SettingController : AdminBaseController
     {
-        private readonly AppDbContext _context;
+        // Sifarişlərin getdiyi nömrələr: dəyişmək üçün cari parol yenidən tələb olunur
+        private static readonly string[] ProtectedKeys = { "WhatsAppNumber", "Phone" };
+        private static readonly string[] LongKeys = { "PrivacyText", "TermsText", "AboutText" };
 
-        public SettingController(AppDbContext context)
+        private readonly AppDbContext _context;
+        private readonly UserManager<AppUser> _userManager;
+        private readonly ILogger<SettingController> _logger;
+
+        public SettingController(AppDbContext context, UserManager<AppUser> userManager, ILogger<SettingController> logger)
         {
             _context = context;
+            _userManager = userManager;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
@@ -29,14 +38,19 @@ namespace Zapateria.Areas.Admin.Controllers
             // Yalnız tanınan açarlar qəbul olunur (ValuesTitle "Dəyərlər" səhifəsindən dəyişir)
             var values = new Dictionary<string, string>();
             foreach (var key in SettingKeys.Defaults.Keys.Where(k => k != "ValuesTitle"))
-                values[key] = form[key].ToString().Trim();
+                values[key] = Ui.CleanText(form[key].ToString());
 
+            foreach (var kv in values)
+            {
+                int max = LongKeys.Contains(kv.Key) ? 20000 : 500;
+                if (kv.Value.Length > max) ModelState.AddModelError("", $"{kv.Key}: ən çox {max} simvol");
+            }
             if (string.IsNullOrWhiteSpace(values["SiteName"]))
                 ModelState.AddModelError("SiteName", "Saytın adı mütləqdir");
-            if (!Regex.IsMatch(values["WhatsAppNumber"], "^[0-9]{10,15}$"))
+            if (!Regex.IsMatch(values["WhatsAppNumber"], @"\A[0-9]{10,15}\z"))
                 ModelState.AddModelError("WhatsAppNumber", "WhatsApp nömrəsi 10–15 rəqəmdən ibarət olmalıdır (994…)");
             foreach (var key in new[] { "FacebookUrl", "YoutubeUrl" })
-                if (values[key].Length > 0 && !values[key].StartsWith("https://"))
+                if (values[key].Length > 0 && !Ui.IsHttpsUrl(values[key]))
                     ModelState.AddModelError(key, "Link https:// ilə başlamalıdır");
             // Çatdırılma haqqı: 0–1000 ₼, nöqtə və ya vergül ilə
             string fee = values["DeliveryFee"].Replace(',', '.');
@@ -46,8 +60,14 @@ namespace Zapateria.Areas.Admin.Controllers
                 ModelState.AddModelError("DeliveryFee", "Çatdırılma haqqı 0–1000 arası rəqəm olmalıdır");
             else
                 values["DeliveryFee"] = feeValue.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-            if (values["PromoButtonUrl"].Length > 0 && !values["PromoButtonUrl"].StartsWith("/") && !values["PromoButtonUrl"].StartsWith("https://"))
+            if (values["PromoButtonUrl"].Length > 0 && !Ui.IsSafeLink(values["PromoButtonUrl"]))
                 ModelState.AddModelError("PromoButtonUrl", "Link “/” və ya “https://” ilə başlamalıdır");
+
+            var existing = await _context.Settings.ToDictionaryAsync(s => s.Key);
+            string Current(string key) => existing.TryGetValue(key, out var s) ? s.Value : SettingKeys.Defaults[key];
+            var changedNumbers = ProtectedKeys.Where(k => Current(k) != values[k]).ToList();
+            if (ModelState.IsValid && changedNumbers.Count > 0 && !await ConfirmPasswordAsync(form["CurrentPassword"].ToString()))
+                ModelState.AddModelError("CurrentPassword", "WhatsApp və ya telefon nömrəsini dəyişmək üçün cari parolunuzu düzgün yazın");
 
             if (!ModelState.IsValid)
             {
@@ -55,7 +75,9 @@ namespace Zapateria.Areas.Admin.Controllers
                 return View(values);
             }
 
-            var existing = await _context.Settings.ToDictionaryAsync(s => s.Key);
+            foreach (var key in changedNumbers)
+                _logger.LogWarning("AUDIT {Key} dəyişdirildi: {Old} -> {New}, istifadəçi {User}, IP {Ip}",
+                    key, Current(key), values[key], User.Identity?.Name, ClientIp.Key(HttpContext));
             foreach (var kv in values)
             {
                 if (existing.TryGetValue(kv.Key, out var setting)) setting.Value = kv.Value;
@@ -64,6 +86,20 @@ namespace Zapateria.Areas.Admin.Controllers
             await _context.SaveChangesAsync();
             Success("Parametrlər yadda saxlanıldı.");
             return RedirectToAction(nameof(Index));
+        }
+
+        // Açıq qalmış sessiya ilə nömrənin dəyişdirilməsinə qarşı. Səhv parollar girişdəki kimi sayılır və hesabı bloklayır.
+        private async Task<bool> ConfirmPasswordAsync(string password)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user is null || password.Length == 0 || await _userManager.IsLockedOutAsync(user)) return false;
+            if (await _userManager.CheckPasswordAsync(user, password))
+            {
+                await _userManager.ResetAccessFailedCountAsync(user);
+                return true;
+            }
+            await _userManager.AccessFailedAsync(user);
+            return false;
         }
     }
 }

@@ -18,6 +18,8 @@
       <label class="block"><span class="label">WhatsApp nömrəsi (yalnız rəqəm, 994…)</span><input type="text" name="WhatsAppNumber" value="@Model["WhatsAppNumber"]" required pattern="[0-9]{10,15}" inputmode="numeric" class="input"></label>
       @Html.ValidationMessage("WhatsAppNumber", null, new { @class = "field-error block" })
       <label class="block"><span class="label">Telefon (görünən)</span><input type="tel" name="Phone" value="@Model["Phone"]" class="input"></label>
+      <label class="block"><span class="label">Cari parol (yalnız WhatsApp və ya telefon nömrəsini dəyişəndə)</span><input type="password" name="CurrentPassword" autocomplete="current-password" class="input"></label>
+      @Html.ValidationMessage("CurrentPassword", null, new { @class = "field-error block" })
       <label class="block"><span class="label">E-poçt</span><input type="email" name="Email" value="@Model["Email"]" class="input"></label>
       <label class="block"><span class="label">İş saatları</span><input type="text" name="WorkingHours" value="@Model["WorkingHours"]" class="input"></label>
     </section>

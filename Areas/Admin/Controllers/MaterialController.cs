@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
 using Zapateria.Models;
+using Zapateria.Utilities.Helpers;
 
 namespace Zapateria.Areas.Admin.Controllers
 {
@@ -89,7 +90,11 @@ namespace Zapateria.Areas.Admin.Controllers
         private async Task FillListAsync(string? q, string? status)
         {
             IQueryable<Material> query = _context.Materials;
-            if (!string.IsNullOrWhiteSpace(q)) query = query.Where(m => EF.Functions.ILike(m.Name, $"%{q.Trim()}%"));
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                string pattern = Ui.LikePattern(q);
+                query = query.Where(m => EF.Functions.ILike(m.Name, pattern, "\\"));
+            }
             if (status == "active") query = query.Where(m => m.IsActive);
             if (status == "inactive") query = query.Where(m => !m.IsActive);
             ViewBag.Materials = await query.OrderBy(m => m.Name).ToListAsync();

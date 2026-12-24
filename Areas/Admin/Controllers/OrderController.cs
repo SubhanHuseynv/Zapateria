@@ -28,10 +28,10 @@ namespace Zapateria.Areas.Admin.Controllers
                 // "ZP-00012" və ya "12" kimi nömrə ilə axtarış
                 string digits = new string(term.Where(char.IsDigit).ToArray());
                 int.TryParse(digits.Length is > 0 and <= 9 ? digits : "0", out int id);
-                string pattern = $"%{term}%";
+                string pattern = Ui.LikePattern(term);
                 query = query.Where(o => o.Id == id
-                                      || EF.Functions.ILike(o.CustomerName, pattern)
-                                      || EF.Functions.ILike(o.Phone, pattern));
+                                      || EF.Functions.ILike(o.CustomerName, pattern, "\\")
+                                      || EF.Functions.ILike(o.Phone, pattern, "\\"));
             }
 
             int total = await query.CountAsync();

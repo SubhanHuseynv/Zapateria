@@ -11,7 +11,7 @@
     <span asp-validation-for="Name" class="field-error block"></span>
     <label class="block"><span class="label">Açar (filtr dəyəri)</span><input type="text" name="Key" value="@Model.Key" required placeholder="navy" pattern="[a-z0-9-]+" class="input"></label>
     <span asp-validation-for="Key" class="field-error block"></span>
-    <label class="block"><span class="label">Rəng (HEX)</span><input type="color" name="Hex" value="@Model.Hex.ToLowerInvariant()" class="h-12 w-24 cursor-pointer rounded-xl border border-line bg-white p-1"></label>
+    <label class="block"><span class="label">Rəng (HEX)</span><input type="color" name="Hex" value="@((Model.Hex ?? "#000000").ToLowerInvariant())" class="h-12 w-24 cursor-pointer rounded-xl border border-line bg-white p-1"></label>
     <span asp-validation-for="Hex" class="field-error block"></span>
   </div>
 </form>

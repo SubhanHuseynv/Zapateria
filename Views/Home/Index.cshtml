@@ -7,11 +7,12 @@
 
 @if (Model.Slides.Count > 0)
 {
-  <!-- HERO SLAYDER. Başlıq ispancadırsa lang="es" (böyük hərfdə "i" → "I") -->
+  @* HERO SLAYDER. Başlıq ispancadırsa lang="es" (böyük hərfdə "i" → "I") *@
   <section data-slider class="relative overflow-hidden bg-mist" aria-roledescription="carousel" aria-label="Seçilmiş kolleksiyalar">
     <div class="hero-slides">
       @foreach (var slide in Model.Slides)
       {
+        bool first = slide == Model.Slides[0];
         <div data-slide class="hero-slide">
           <div class="container-x grid items-center gap-10 py-10 lg:grid-cols-12 lg:gap-12 lg:py-20">
             <div class="hero-text order-2 animate-fade-up lg:order-1 lg:col-span-5">
@@ -36,7 +37,7 @@
               </div>
             </div>
             <div class="relative order-1 aspect-[4/3] overflow-hidden rounded-[2rem] shadow-soft lg:order-2 lg:col-span-7 lg:aspect-[5/4]">
-              <img src="~/assets/images/slides/@slide.Image" alt="@slide.Title" class="absolute inset-0 h-full w-full object-cover">
+              <img src="~/assets/images/slides/@slide.Image" alt="@slide.Title" fetchpriority="@(first ? "high" : "low")" loading="@(first ? "eager" : "lazy")" decoding="async" class="absolute inset-0 h-full w-full object-cover">
               <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-navy/40 to-transparent" aria-hidden="true"></div>
             </div>
           </div>
@@ -53,7 +54,7 @@
 
 @if (Model.Categories.Count > 0)
 {
-  <!-- KATEQORİYALAR -->
+  @* KATEQORİYALAR *@
   <section class="container-x py-20" aria-labelledby="cat-title">
     <div class="mb-10 flex items-end justify-between">
       <div>
@@ -84,7 +85,7 @@
 
 @if (Model.Featured.Count > 0)
 {
-  <!-- SEÇİLMİŞ MƏHSULLAR -->
+  @* SEÇİLMİŞ MƏHSULLAR *@
   <section class="container-x pb-20" aria-labelledby="featured-title">
     <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -102,7 +103,7 @@
   </section>
 }
 
-<!-- NİYƏ BİZ -->
+@* NİYƏ BİZ *@
 <section class="border-y border-line bg-white" aria-labelledby="why-title">
   <div class="container-x py-16">
     <h2 id="why-title" class="h-section mb-10 text-center">Niyə @s["SiteName"]?</h2>
@@ -123,7 +124,7 @@
 
 @if (!string.IsNullOrWhiteSpace(s["PromoTitle"]))
 {
-  <!-- PROMO BANNER (mətnlər: Admin → Parametrlər) -->
+  @* PROMO BANNER (mətnlər: Admin → Parametrlər) *@
   <section class="container-x py-20" aria-labelledby="promo-title">
     <div class="relative overflow-hidden rounded-[2rem] bg-navy px-6 py-16 text-center text-white sm:px-12 sm:py-24">
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_20%_30%,#fff_1px,transparent_1.5px),radial-gradient(circle_at_70%_60%,#fff_1px,transparent_1.5px),radial-gradient(circle_at_40%_80%,#fff_1px,transparent_1.5px)] [background-size:120px_120px,160px_160px,90px_90px]"></div>
@@ -140,7 +141,7 @@
   </section>
 }
 
-<!-- SOSİAL ŞƏBƏKƏLƏR -->
+@* SOSİAL ŞƏBƏKƏLƏR *@
 <section class="container-x py-20" aria-labelledby="social-title">
   <div class="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
     <div>

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
 using Zapateria.Models;
+using Zapateria.Services.Implementations;
 using Zapateria.Services.Interfaces;
 using Zapateria.Utilities.Helpers;
 using Zapateria.ViewModels;
@@ -14,9 +15,11 @@ namespace Zapateria.Controllers
         private readonly ICartService _cart;
         private readonly AppDbContext _context;
         private readonly ILayoutService _layout;
+        private readonly OrderGuard _orders;
 
-        public CartController(ICartService cart, AppDbContext context, ILayoutService layout)
+        public CartController(ICartService cart, AppDbContext context, ILayoutService layout, OrderGuard orders)
         {
+            _orders = orders;
             _cart = cart;
             _context = context;
             _layout = layout;
@@ -29,6 +32,7 @@ namespace Zapateria.Controllers
         public async Task<IActionResult> Index() => View(await _cart.BuildAsync());
 
         [HttpPost("cart/add")]
+        [RequestSizeLimit(64 * 1024)]
         public async Task<IActionResult> Add(int productId, int size, int? color, int quantity = 1)
         {
             string? error = await _cart.AddAsync(productId, size, color, quantity);
@@ -57,6 +61,7 @@ namespace Zapateria.Controllers
         }
 
         [HttpPost("cart/update")]
+        [RequestSizeLimit(64 * 1024)]
         public IActionResult Update(string key, int quantity)
         {
             _cart.Update(key ?? "", quantity);
@@ -65,6 +70,7 @@ namespace Zapateria.Controllers
         }
 
         [HttpPost("cart/remove")]
+        [RequestSizeLimit(64 * 1024)]
         public IActionResult Remove(string key)
         {
             _cart.Remove(key ?? "");
@@ -77,11 +83,12 @@ namespace Zapateria.Controllers
         {
             var cart = await _cart.BuildAsync();
             if (cart.ValidItems.Count == 0 || cart.HasProblems) return RedirectToAction(nameof(Index));
-            return View(new CheckoutVM { Cart = cart });
+            return View(new CheckoutVM { Cart = cart, FormId = Guid.NewGuid().ToString("N") });
         }
 
         // Eyni IP-dən qısa müddətdə çoxlu saxta sifarişin qarşısını alır (Program.cs → "checkout" siyasəti)
         [HttpPost("checkout")]
+        [RequestSizeLimit(64 * 1024)]
         [EnableRateLimiting("checkout")]
         public async Task<IActionResult> Checkout(CheckoutVM vm)
         {
@@ -105,10 +112,10 @@ namespace Zapateria.Controllers
             // Qiymət, ad və şəkil bazadan götürülür; formadan gələn yalnız müştəri məlumatıdır
             var order = new Order
             {
-                CustomerName = vm.CustomerName.Trim(),
+                CustomerName = Ui.CleanText(vm.CustomerName),
                 Phone = vm.Phone!.Trim(),
-                Address = vm.Address.Trim(),
-                Note = string.IsNullOrWhiteSpace(vm.Note) ? null : vm.Note.Trim(),
+                Address = Ui.CleanText(vm.Address),
+                Note = string.IsNullOrWhiteSpace(vm.Note) ? null : Ui.CleanText(vm.Note),
                 Subtotal = cart.Subtotal,
                 DeliveryFee = cart.DeliveryFee,
                 Total = cart.Total,
@@ -124,11 +131,17 @@ namespace Zapateria.Controllers
                     Quantity = i.Quantity
                 }).ToList()
             };
-            _context.Orders.Add(order);
-            await _context.SaveChangesAsync();
+            // İkiqat klik və ya təkrar göndərmə ikinci sifariş yaratmır
+            string? once = Guid.TryParse(vm.FormId, out var formId) ? $"{formId:N}|{Request.Cookies[CartService.CookieName]}" : null;
+            int orderId = await _orders.RunOnceAsync(once, async () =>
+            {
+                _context.Orders.Add(order);
+                await _context.SaveChangesAsync();
+                return order.Id;
+            });
 
             _cart.Clear();
-            TempData["OrderId"] = order.Id;
+            TempData["OrderId"] = orderId;
             return RedirectToAction(nameof(Success));
         }
 

@@ -10,6 +10,7 @@
   <h1 class="display-lg mb-8">Sifarişi rəsmiləşdir</h1>
   <div class="grid items-start gap-10 xl:grid-cols-3">
     <form asp-action="Checkout" method="post" novalidate class="space-y-6 xl:col-span-2">
+      <input type="hidden" asp-for="FormId">
       @if (!ViewData.ModelState.IsValid)
       {
         <div role="alert" class="admin-alert admin-alert-danger">Zəhmət olmasa qırmızı ilə qeyd olunan sahələri düzəldin.</div>

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Zapateria.Models;
+using Zapateria.Services.Implementations;
 
 namespace Zapateria.DAL
 {
@@ -30,6 +32,18 @@ namespace Zapateria.DAL
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<ContactMessage> ContactMessages { get; set; }
         public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
+
+        // Saytda görünən məlumat dəyişəndə yaddaşdakı köhnə nüsxə dərhal ləğv olunur
+        public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            bool catalogChanged = ChangeTracker.Entries().Any(e =>
+                e.State is (EntityState.Added or EntityState.Modified or EntityState.Deleted)
+                && e.Entity is (Product or ProductImage or ProductSize or ProductColor or Category or Brand or Color
+                    or Size or Material or Slide or Faq or CompanyValue or Setting));
+            int count = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            if (catalogChanged) this.GetService<CatalogCache>().Invalidate();
+            return count;
+        }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

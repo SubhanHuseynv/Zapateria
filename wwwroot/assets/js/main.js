@@ -358,7 +358,8 @@
   const readWish = () => {
     try { return localStorage.getItem(WISH_KEY); } catch { return null; }
   };
-  const getWish = () => (readWish() || '').split('-').filter(Boolean);
+  // Yalnız rəqəm id-lər, ən çox 100 (server də bu qədər oxuyur)
+  const getWish = () => (readWish() || '').split('-').filter((id) => /^\d{1,9}$/.test(id)).slice(0, 100);
   const renderWish = () => {
     const ids = getWish();
     $$('[data-wishlist-count]').forEach((el) => {
@@ -375,9 +376,10 @@
     }
   };
   const saveWish = (ids) => {
-    const value = ids.join('-');
+    const value = ids.slice(0, 100).join('-');
+    const secure = location.protocol === 'https:' ? '; secure' : '';
     try { localStorage.setItem(WISH_KEY, value); } catch { /* gizli rejim */ }
-    document.cookie = `${WISH_KEY}=${value}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `${WISH_KEY}=${value}; path=/; max-age=31536000; samesite=lax${secure}`;
     renderWish();
   };
   const toggleWish = (id) => {
@@ -391,7 +393,8 @@
 
   /* ───────── FAQ: faq.html#slug həmin sualı açır ───────── */
   const openFaq = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
     const item = id && document.getElementById(id);
     if (!item || item.tagName !== 'DETAILS') return;
     item.open = true;
@@ -403,11 +406,85 @@
   on(window, 'hashchange', openFaq);
   openFaq();
 
+  /* ───────── İkiqat göndərmənin qarşısı ─────────
+     POST forması göndərilən kimi düymələri söndürülür; "geri" ilə qayıdanda yenidən aktiv olur. */
+  const submitButtons = (f) => Array.from(f.elements).filter((el) => el.type === 'submit');
+  on(document, 'submit', (e) => {
+    const f = e.target;
+    if (e.defaultPrevented || f.method !== 'post') return;
+    setTimeout(() => submitButtons(f).forEach((b) => { b.disabled = true; b.dataset.sent = ''; }));
+  });
+  on(window, 'pageshow', () => $$('[data-sent]').forEach((b) => { b.disabled = false; delete b.dataset.sent; }));
+
   /* ───────── Admin ───────── */
   // Silmə təsdiqi: <form data-confirm="Silinsin?">
   $$('form[data-confirm]').forEach((f) => on(f, 'submit', (e) => {
     if (!confirm(f.dataset.confirm)) e.preventDefault();
   }));
+  // Materiallar: "Yeni" boş forma ilə, "Redaktə" sətirdəki data-* ilə modalı açır
+  // (skript CSP-yə görə səhifənin içində yox, buradadır)
+  const materialDialog = document.getElementById('material-dialog');
+  if (materialDialog) {
+    const f = $('form', materialDialog);
+    const open = (data) => {
+      $$('.field-error', materialDialog).forEach((el) => { el.textContent = ''; });
+      f.elements.Id.value = data.id || 0;
+      f.elements.Name.value = data.name || '';
+      f.elements.Description.value = data.description || '';
+      $('input[type="checkbox"][name="IsActive"]', f).checked = data.active !== 'false';
+      $('[data-material-form-title]', materialDialog).textContent = data.id ? 'Materialı redaktə et' : 'Yeni material';
+      materialDialog.showModal();
+      f.elements.Name.focus();
+    };
+    on($('[data-material-new]'), 'click', () => open({}));
+    $$('[data-material-edit]').forEach((b) => on(b, 'click', () => open(b.dataset)));
+    if (materialDialog.dataset.openOnLoad) materialDialog.showModal();
+  }
+  // Telefon şəkilləri 3–8 MB olur: göndərməzdən əvvəl brauzerdə ən çox 1600 px WebP-ə çevrilir
+  // (sayt sürətli açılır, 2 MB həddi maneə olmur, şəkildəki GPS məlumatı da silinir). GIF olduğu kimi qalır.
+  const MAX_SIDE = 1600;
+  const shrinkImage = async (file) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * k);
+      canvas.height = Math.round(bmp.height * k);
+      canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      bmp.close();
+      const encode = (type) => new Promise((done) => { canvas.toBlob(done, type, 0.82); });
+      let blob = await encode('image/webp');
+      // Safari WebP yaza bilmir və PNG qaytarır: foto üçün JPEG istifadə olunur
+      if ((!blob || blob.type !== 'image/webp') && file.type === 'image/jpeg') blob = await encode('image/jpeg');
+      if (!blob || blob.size >= file.size) return file;
+      const ext = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }[blob.type];
+      return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.${ext}`, { type: blob.type });
+    } catch {
+      return file; // brauzer oxuya bilmirsə server özü yoxlayacaq
+    }
+  };
+  const shrinking = new Map(); // input → hazırlanan şəkillər
+  const shrinkInput = (input) => {
+    const files = Array.from(input.files);
+    if (!files.length || !window.DataTransfer || !window.createImageBitmap) return;
+    const job = (async () => {
+      const list = new DataTransfer();
+      for (const f of files) list.items.add(await shrinkImage(f));
+      if (shrinking.get(input) === job) input.files = list.files; // bu arada başqa fayl seçilməyibsə
+    })().catch(() => {}).finally(() => { if (shrinking.get(input) === job) shrinking.delete(input); });
+    shrinking.set(input, job);
+  };
+  // Şəkil hələ hazırlanırsa forma onu gözləyib sonra göndərilir
+  on(document, 'submit', (e) => {
+    const jobs = Array.from(shrinking).filter(([input]) => input.form === e.target).map(([, job]) => job);
+    if (!jobs.length) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const { target, submitter } = e;
+    Promise.all(jobs).then(() => target.requestSubmit(submitter));
+  }, true);
+
   // Şəkil önizləməsi: <input type="file" data-preview="element-id">
   $$('input[type="file"][data-preview]').forEach((input) => {
     const box = document.getElementById(input.dataset.preview);
@@ -421,6 +498,7 @@
         img.className = 'h-20 w-20 shrink-0 rounded-lg bg-mist object-cover';
         return img;
       }) : saved));
+      shrinkInput(input);
     });
   });
 })();

@@ -45,6 +45,7 @@
     <div class="flex gap-1 border-t border-white/10 p-3 lg:block lg:space-y-1">
       <a href="~/" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-external-link"></use></svg> Sayta bax</a>
       <a asp-area="Admin" asp-controller="Account" asp-action="ChangePassword" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-settings"></use></svg> Parolu dəyiş</a>
+      <a asp-area="Admin" asp-controller="Account" asp-action="TwoFactor" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-settings"></use></svg> İkiaddımlı giriş</a>
       <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
         <button type="submit" class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-log-out"></use></svg> Çıxış</button>
       </form>

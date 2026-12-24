@@ -50,6 +50,9 @@ namespace Zapateria.ViewModels
         [MaxLength(500, ErrorMessage = "Ən çox 500 simvol")]
         public string? Note { get; set; }
 
+        // Formanın birdəfəlik nömrəsi: eyni forma iki dəfə göndərilsə bir sifariş yaranır
+        public string? FormId { get; set; }
+
         public CartVM Cart { get; set; } = new();
     }
 

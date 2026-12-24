@@ -1,0 +1,43 @@
+@model TwoFactorVM
+@{
+    ViewData["Title"] = "İkiaddımlı giriş";
+}
+<partial name="_PageHeader" model='("İkiaddımlı giriş", (string?)null, (string?)null, (string?)null, false)' />
+<partial name="_FormErrors" />
+<div class="card max-w-2xl space-y-4 p-6">
+  @if (Model.RecoveryCodes.Count > 0)
+  {
+    <h2 class="font-bold">Aktiv edildi. Ehtiyat kodlarını indi yazıb saxlayın</h2>
+    <p class="text-sm text-muted">Telefon itsə bu kodlarla daxil olacaqsınız. Hər kod bir dəfə işləyir və bu siyahı bir daha göstərilmir.</p>
+    <ul class="grid grid-cols-2 gap-2 font-bold">
+      @foreach (var code in Model.RecoveryCodes)
+      {
+        <li>@code</li>
+      }
+    </ul>
+    <a asp-action="TwoFactor" class="btn btn-dark h-10 px-6">Yazdım</a>
+  }
+  else if (Model.Enabled)
+  {
+    <h2 class="font-bold">İkiaddımlı giriş aktivdir</h2>
+    <p class="text-sm text-muted">Qalan ehtiyat kodu: @Model.RecoveryCodesLeft. Yeni kodlar üçün söndürüb yenidən aktiv edin.</p>
+    <form asp-action="DisableTwoFactor" method="post" class="space-y-4" data-confirm="İkiaddımlı giriş söndürülsün?">
+      <label class="block"><span class="label">Cari parol</span><input type="password" name="password" required autocomplete="current-password" class="input"></label>
+      <button type="submit" class="btn btn-outline h-10 cursor-pointer px-6">Söndür</button>
+    </form>
+  }
+  else
+  {
+    <p class="text-sm text-muted">Parol oğurlansa belə, telefonunuz olmadan admin panelə girmək olmayacaq.</p>
+    <p class="text-sm">1. Telefona Google Authenticator və ya Microsoft Authenticator yükləyin.</p>
+    <p class="text-sm">2. Tətbiqdə “Quraşdırma açarını daxil et” seçin və bu açarı yazın (növ: vaxta görə):</p>
+    <p class="text-lg font-bold">@Model.Key</p>
+    <p class="text-sm">Telefondan baxırsınızsa: <a href="@Model.AppLink" class="font-semibold underline">tətbiqdə aç</a></p>
+    <p class="text-sm">3. Tətbiqin göstərdiyi kodu və cari parolunuzu yazın:</p>
+    <form asp-action="EnableTwoFactor" method="post" class="space-y-4">
+      <label class="block"><span class="label">6 rəqəmli kod</span><input type="text" name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="7" class="input"></label>
+      <label class="block"><span class="label">Cari parol</span><input type="password" name="password" required autocomplete="current-password" class="input"></label>
+      <button type="submit" class="btn btn-dark h-10 cursor-pointer px-6">Aktiv et</button>
+    </form>
+  }
+</div>

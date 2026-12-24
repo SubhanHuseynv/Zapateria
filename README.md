@@ -18,7 +18,7 @@ Struktur `miniProject MVC` layihəsindəki kimidir: `DAL/AppDbContext`, `Models/
 rənglər, materiallar və 4 kateqoriya yaradılır; məhsulları mağaza sahibi özü əlavə edir.
 
 Admin panel: `/admin` (giriş: `/admin/account/login`, e-poçt `admin@zapateriaonline.az`). Girişdən sonra
-"Parolu dəyiş" ilə parolu dəyişin.
+"Parolu dəyiş" ilə parolu dəyişin və "İkiaddımlı giriş"i aktiv edin.
 
 ## Sifarişlər
 
@@ -65,6 +65,36 @@ Mühit dəyişənləri: `ConnectionStrings__Default`, `AdminSeed__Email`, `Admin
 - Giriş cookie-lərini şifrələyən açarlar bazada (`DataProtectionKeys` cədvəli) saxlanılır, restart/deploy-dan sonra
   admin sistemdən çıxmır.
 - Yüklənən şəkillər `wwwroot/assets/images/...` qovluqlarındadır: deploy zamanı bu qovluqları silməyin, yedəkləyin.
+
+## Təhlükəsizlik
+
+- **Domenlər:** `AllowedHosts` yalnız `zapateriaonline.az` və `www` ünvanını qəbul edir. Başqa domen üçün
+  `AllowedHosts` mühit dəyişəni verin (`;` ilə ayrılır), yoxsa sayt 400 qaytarır. Render ünvanı avtomatik əlavə olunur.
+- **Giriş:** parol ən azı 12 simvol; 5 səhv cəhddən sonra hesab 15 dəqiqə bağlanır; bir IP-dən 5 dəqiqədə ən çox 10 cəhd;
+  sessiya 8 saat fəaliyyətsizlikdən sonra bitir; ikiaddımlı giriş (TOTP) və 10 ehtiyat kodu var.
+- **2FA telefonu və ehtiyat kodları itibsə** (bazada): `UPDATE "AspNetUsers" SET "TwoFactorEnabled" = false WHERE "Email" = '...';`
+- **WhatsApp və telefon nömrəsi** yalnız cari parol yenidən yazılanda dəyişir.
+- **Jurnal:** girişlər və admindəki dəyişikliklər log-da `AUDIT` sözü ilə yazılır. Log-ların serverdə saxlanmasını təmin edin.
+- **CSP:** skriptlər yalnız `/assets/js`-dən işləyir. Səhifəyə inline `<script>`, `onclick` və ya kənar skript
+  (Google Analytics, Facebook Pixel) əlavə etsəniz, `Program.cs`-dəki `csp` sətrini də dəyişmək lazımdır.
+- **Proksi:** birdən çox proksi varsa (məs. Cloudflare + Nginx) `Hosting__ForwardLimit=2`.
+- **Yedəkləmə:** hər gün `pg_dump -Fc zapateria > zapateria_$(date +%F).dump` və `wwwroot/assets/images` qovluğu; nüsxə başqa yerdə saxlanılmalıdır.
+- **Zəif paketlər:** `dotnet list package --vulnerable --include-transitive`.
+
+## Sürət və dayanıqlıq
+
+- **Yaddaşda saxlanan məlumat** (`CatalogCache`): parametrlər, menyu, ana səhifə, kataloq və məhsul səhifələri. Admin paneldə
+  dəyişiklik edəndə dərhal, birbaşa bazada dəyişəndə ən geci 1 dəqiqəyə yenilənir. Səbət və sifariş həmişə bazadan yoxlanılır.
+- **Baza kəsintisi:** sorğu 3 dəfə təkrarlanır; açılışda baza hazır deyilsə sayt 2 dəqiqəyə qədər gözləyir.
+- **`/health`:** 200 = sayt və baza işləyir, 503 = baza cavab vermir. Hostinqin "health check" və ya UptimeRobot kimi
+  monitorinqin yoxladığı ünvan kimi göstərin.
+- **Baxış sayları** 30 saniyədən bir yazılır. Eyni sifariş formasının iki dəfə göndərilməsi bir sifariş yaradır.
+- **Şəkillər** admin paneldə seçiləndə brauzerdə ən çox 1600 px WebP-ə çevrilir.
+- **Bir server nüsxəsi:** yaddaş, sorğu hədləri və şəkillər bir prosesə aiddir. Saytı bir neçə nüsxədə işlətməzdən əvvəl
+  bunları ortaq yerə (Redis, fayl anbarı) keçirmək lazımdır. IIS-də "Maximum Worker Processes" 1 olmalıdır.
+- **Diskin qalıcı olması:** Render kimi hostinqlərdə `wwwroot/assets/images` üçün "persistent disk" qoşun, yoxsa yüklənən
+  şəkillər hər deploy-da silinir.
+- **Saat:** Linux-da avtomatik Bakı vaxtıdır (`TZ` ilə dəyişir); Windows serverdə saat qurşağını özünüz seçin.
 
 ## Səhifələr
 

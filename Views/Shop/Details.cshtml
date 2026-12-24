@@ -44,12 +44,12 @@
 <partial name="_Breadcrumb" model="crumbs" />
 <div class="container-x grid gap-10 py-8 lg:grid-cols-2 lg:gap-16">
 
-  <!-- QALEREYA -->
+  @* QALEREYA *@
   <div data-gallery role="region" aria-roledescription="carousel" aria-label="Məhsul qalereyası" tabindex="0" class="self-start lg:sticky lg:top-28">
     <div class="relative aspect-square overflow-hidden rounded-3xl bg-mist">
       @for (int i = 0; i < Model.Images.Count; i++)
       {
-        <img data-gallery-image src="~/assets/images/products/@Model.Images[i]" alt="@p.Name — Foto @(i + 1)" class="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 @(i == 0 ? "opacity-100" : "opacity-0")">
+        <img data-gallery-image fetchpriority="@(i == 0 ? "high" : "low")" decoding="async" src="~/assets/images/products/@Model.Images[i]" alt="@p.Name — Foto @(i + 1)" class="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 @(i == 0 ? "opacity-100" : "opacity-0")">
       }
     </div>
     @if (Model.Images.Count > 1)
@@ -66,7 +66,7 @@
   </div>
 
   <div>
-    <!-- SİFARİŞ FORMASI: "Səbətə əlavə et" POST /cart/add; WhatsApp düyməsi eyni seçimləri mesaja yazır -->
+    @* SİFARİŞ FORMASI: "Səbətə əlavə et" POST /cart/add; WhatsApp düyməsi eyni seçimləri mesaja yazır *@
     @if (TempData["CartError"] is string cartError)
     {
       <div role="alert" class="admin-alert admin-alert-danger mb-4">@cartError</div>
@@ -86,7 +86,7 @@
 
       @if (colors.Count > 0)
       {
-        <!-- Rəng (value = mesajda görünəcək ad) -->
+        @* Rəng (value = mesajda görünəcək ad) *@
         <fieldset class="mt-8">
           <legend class="label">Rəng: <span data-color-label class="font-normal text-muted">seçilməyib</span></legend>
           <div class="mt-2 flex gap-2.5">
@@ -100,7 +100,7 @@
 
       @if (sizes.Count > 0)
       {
-        <!-- Ölçü (stokda olmayan ölçü disabled) -->
+        @* Ölçü (stokda olmayan ölçü disabled) *@
         <div role="group" aria-labelledby="size-label" class="mt-7">
           <span id="size-label" class="label">Ölçü (EU)</span>
           <div class="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-8">
@@ -121,7 +121,7 @@
         <p class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700"><span class="h-2 w-2 rounded-full bg-emerald-600"></span>Stokda var</p>
       }
 
-      <!-- Say + WhatsApp sifariş + istək siyahısı -->
+      @* Say + WhatsApp sifariş + istək siyahısı *@
       <div class="mt-6 flex flex-wrap gap-3 sm:flex-nowrap">
         <div class="flex h-14 items-center rounded-full border border-line" role="group" aria-label="Say">
           <button type="button" data-qty="-1" aria-label="Azalt" class="grid h-14 w-12 cursor-pointer place-items-center"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-minus"></use></svg></button>
@@ -185,7 +185,7 @@
 
 @if (Model.Related.Count > 0)
 {
-  <!-- OXŞAR MƏHSULLAR -->
+  @* OXŞAR MƏHSULLAR *@
   <section class="container-x py-16" aria-labelledby="related-title">
     <h2 id="related-title" class="h-section mb-8">Bunlar da xoşunuza gələ bilər</h2>
     <ul class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">

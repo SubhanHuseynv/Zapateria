@@ -69,6 +69,29 @@ namespace Zapateria.Utilities.Helpers
         public static IEnumerable<string> Paragraphs(string? content) =>
             (content ?? "").Split('\n').Select(p => p.Trim()).Where(p => p.Length > 0);
 
+        // Admin-in yazdığı link: yalnız sayt daxili (/shop) və ya https://. "//evil.com" və "/\\evil.com" başqa sayta aparır, ona görə qəbul edilmir.
+        public static bool IsSafeLink(string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url) || url.Any(char.IsControl) || url.Contains('\\')) return false;
+            if (url[0] == '/') return url.Length == 1 || url[1] != '/';
+            return IsHttpsUrl(url);
+        }
+
+        public static bool IsHttpsUrl(string? url) =>
+            Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Length > 0;
+
+        // ILIKE üçün axtarış şablonu: % və _ adi simvol kimi axtarılır (EF.Functions.ILike(..., pattern, "\\") ilə istifadə edin)
+        public static string LikePattern(string? text)
+        {
+            string term = CleanText(text);
+            if (term.Length > 80) term = term[..80];
+            return "%" + term.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+        }
+
+        // İdarəedici simvolları (PostgreSQL-in qəbul etmədiyi 0 baytı daxil) atır, sətir keçidləri qalır
+        public static string CleanText(string? text) =>
+            new string((text ?? "").Where(c => !char.IsControl(c) || c is '\n' or '\r' or '\t').ToArray()).Trim();
+
         // "055 442 32 93" → "tel:+994554423293"
         public static string TelHref(string? phone)
         {

@@ -1,0 +1,33 @@
+@model LoginCodeVM
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş · Zapatería Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="~/assets/images/favicon.svg" type="image/svg+xml">
+  <partial name="_Fonts" />
+  <link rel="stylesheet" href="~/assets/css/style.css" asp-append-version="true">
+</head>
+<body class="min-h-screen bg-mist font-sans">
+<main class="grid min-h-screen place-items-center p-4">
+  <form asp-area="Admin" asp-controller="Account" asp-action="LoginCode" method="post" class="card w-full max-w-sm space-y-4 p-8">
+    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl">
+    <input type="hidden" name="RememberMe" value="@(Model.RememberMe ? "true" : "false")">
+    <div class="text-center">
+      <h1 class="text-xl font-extrabold uppercase tracking-[0.28em]">Zapatería</h1>
+      <p class="mt-1 text-sm text-muted">İkiaddımlı giriş</p>
+    </div>
+    <label class="block"><span class="label">Tətbiqdəki 6 rəqəmli kod və ya ehtiyat kodu</span><input type="text" name="Code" required autofocus autocomplete="one-time-code" maxlength="40" class="input"></label>
+    <span asp-validation-for="Code" class="field-error block"></span>
+    @{ var general = ViewData.ModelState[string.Empty]?.Errors; }
+    <p role="alert" hidden="@(general == null || general.Count == 0)" class="text-sm text-sale">@(general?.FirstOrDefault()?.ErrorMessage)</p>
+    <button type="submit" class="btn btn-dark w-full cursor-pointer">Daxil ol</button>
+  </form>
+</main>
+</body>
+</html>

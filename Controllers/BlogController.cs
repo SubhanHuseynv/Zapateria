@@ -20,7 +20,7 @@ namespace Zapateria.Controllers
         private IQueryable<Blog> Published()
         {
             var today = DateTime.Today;
-            return _context.Blogs.Where(b => b.IsActive && b.PublishedAt.Date <= today);
+            return _context.Blogs.AsNoTracking().Where(b => b.IsActive && b.PublishedAt.Date <= today);
         }
 
         public async Task<IActionResult> Index(int page = 1)

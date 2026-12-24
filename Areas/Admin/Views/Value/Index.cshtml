@@ -4,7 +4,7 @@
     int active = Model.Count(v => v.IsActive);
 }
 <partial name="_PageHeader" model='("Dəyərlər", (string?)null, (string?)null, "Yeni dəyər", false)' />
-<!-- Bölmə başlığı (Settings.ValuesTitle) -->
+@* Bölmə başlığı (Settings.ValuesTitle) *@
 <form asp-action="Title" method="post" class="card mb-6 p-6">
   <label for="values-title" class="label">Bölmə başlığı (Haqqımızda səhifəsində)</label>
   <div class="flex items-center gap-3">

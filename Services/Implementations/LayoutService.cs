@@ -9,31 +9,28 @@ namespace Zapateria.Services.Implementations
     public class LayoutService : ILayoutService
     {
         private readonly AppDbContext _context;
-        private Dictionary<string, string>? _cache; // bir sorğu ərzində bir dəfə oxunur
-        private List<Category>? _categories;
+        private readonly CatalogCache _cache;
 
-        public LayoutService(AppDbContext context)
+        public LayoutService(AppDbContext context, CatalogCache cache)
         {
             _context = context;
+            _cache = cache;
         }
 
-        public async Task<Dictionary<string, string>> GetSettingAsync()
+        public Task<Dictionary<string, string>> GetSettingAsync() => _cache.GetAsync("settings", async () =>
         {
-            if (_cache != null) return _cache;
             var fromDb = await _context.Settings.AsNoTracking().ToDictionaryAsync(s => s.Key, s => s.Value);
             // Bazada olmayan açar üçün standart dəyər qaytarılır
-            _cache = new Dictionary<string, string>(SettingKeys.Defaults);
-            foreach (var kv in fromDb) _cache[kv.Key] = kv.Value;
-            return _cache;
-        }
+            var settings = new Dictionary<string, string>(SettingKeys.Defaults);
+            foreach (var kv in fromDb) settings[kv.Key] = kv.Value;
+            return settings;
+        }, new Dictionary<string, string>(SettingKeys.Defaults));
 
         // Menyu və footer üçün aktiv kateqoriyalar (Admin → Kateqoriyalar-dakı ad və sıra ilə)
-        public async Task<List<Category>> GetMenuCategoriesAsync()
-        {
-            return _categories ??= await _context.Categories.AsNoTracking()
+        public Task<List<Category>> GetMenuCategoriesAsync() => _cache.GetAsync("menu", () =>
+            _context.Categories.AsNoTracking()
                 .Where(c => c.IsActive)
                 .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Id)
-                .ToListAsync();
-        }
+                .ToListAsync(), new List<Category>());
     }
 }

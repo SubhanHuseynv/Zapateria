@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
 using Zapateria.Models;
+using Zapateria.Services.Implementations;
+using Zapateria.Services.Interfaces;
 using Zapateria.Utilities.Helpers;
 using Zapateria.ViewModels;
 
@@ -12,21 +14,29 @@ namespace Zapateria.Controllers
         private const int PageSize = 12;
         private readonly AppDbContext _context;
 
-        public ShopController(AppDbContext context)
+        private readonly CatalogCache _cache;
+        private readonly ViewCounter _views;
+        private readonly ILayoutService _layout;
+
+        public ShopController(AppDbContext context, CatalogCache cache, ViewCounter views, ILayoutService layout)
         {
             _context = context;
+            _cache = cache;
+            _views = views;
+            _layout = layout;
         }
 
         public async Task<IActionResult> Index([FromQuery] ShopFilterVM filter)
         {
+            filter.Normalize();
             IQueryable<Product> query = _context.Products.Where(p => p.IsActive);
 
             if (!string.IsNullOrWhiteSpace(filter.Q))
             {
-                string pattern = $"%{filter.Q.Trim()}%";
-                query = query.Where(p => EF.Functions.ILike(p.Name, pattern)
-                                      || EF.Functions.ILike(p.Sku, pattern)
-                                      || EF.Functions.ILike(p.Brand.Name, pattern));
+                string pattern = Ui.LikePattern(filter.Q);
+                query = query.Where(p => EF.Functions.ILike(p.Name, pattern, "\\")
+                                      || EF.Functions.ILike(p.Sku, pattern, "\\")
+                                      || EF.Functions.ILike(p.Brand.Name, pattern, "\\"));
             }
             if (!string.IsNullOrEmpty(filter.Gender))
                 query = query.Where(p => p.Gender == filter.Gender);
@@ -51,22 +61,24 @@ namespace Zapateria.Controllers
                 _ => query.OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id),
             };
 
-            int total = await query.CountAsync();
+            string cacheKey = filter.CacheKey();
+            int total = int.Parse(await _cache.GetAsync("shop-total:" + cacheKey, async () => (await query.CountAsync()).ToString()));
             int totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
             filter.Page = Math.Clamp(filter.Page, 1, totalPages);
 
-            var categories = await _context.Categories.Where(c => c.IsActive).OrderBy(c => c.DisplayOrder).ToListAsync();
+            var categories = await _layout.GetMenuCategoriesAsync();
 
             ShopVM vm = new()
             {
                 Filter = filter,
                 Total = total,
                 TotalPages = totalPages,
-                Products = await query.Skip((filter.Page - 1) * PageSize).Take(PageSize).ToCards().ToListAsync(),
+                Products = await _cache.GetAsync($"shop:{cacheKey}|{filter.Sort}|{filter.Page}", () =>
+                    query.Skip((filter.Page - 1) * PageSize).Take(PageSize).ToCards().ToListAsync()),
                 GenderCategories = categories.Where(c => c.FilterKey == "gender").ToList(),
                 StyleCategories = categories.Where(c => c.FilterKey == "style").ToList(),
-                Sizes = await _context.Sizes.OrderBy(s => s.Eu).ToListAsync(),
-                Colors = await _context.Colors.OrderBy(c => c.Id).ToListAsync(),
+                Sizes = await _cache.GetAsync("sizes", () => _context.Sizes.AsNoTracking().OrderBy(s => s.Eu).ToListAsync()),
+                Colors = await _cache.GetAsync("colors", () => _context.Colors.AsNoTracking().OrderBy(c => c.Id).ToListAsync()),
             };
             vm.Title = filter.Sale == 1 ? "Endirimlər"
                 : categories.FirstOrDefault(c => c.FilterValue == filter.Style && c.FilterKey == "style" && string.IsNullOrEmpty(filter.Gender))?.Name
@@ -87,7 +99,18 @@ namespace Zapateria.Controllers
         [HttpGet("shop/{slug:regex(^[[a-z0-9-]]+$)}")]
         public async Task<IActionResult> Item(string slug)
         {
-            Product? product = await _context.Products
+            ProductDetailVM[] found = await _cache.GetAsync("product:" + slug, () => LoadDetailAsync(slug));
+            if (found.Length == 0) return NotFound();
+
+            // Baxış sayı "Populyar" sıralaması üçündür
+            _views.Add(found[0].Product.Id);
+            return View("Details", found[0]);
+        }
+
+        // Tapılmayan məhsul üçün boş massiv qaytarır (nəticə yaddaşda saxlanılır)
+        private async Task<ProductDetailVM[]> LoadDetailAsync(string slug)
+        {
+            Product? product = await _context.Products.AsNoTracking()
                 .Include(p => p.Brand)
                 .Include(p => p.Country)
                 .Include(p => p.Category)
@@ -96,10 +119,7 @@ namespace Zapateria.Controllers
                 .Include(p => p.ProductSizes).ThenInclude(ps => ps.Size)
                 .Include(p => p.ProductColors).ThenInclude(pc => pc.Color)
                 .FirstOrDefaultAsync(p => p.Slug == slug && p.IsActive);
-            if (product is null) return NotFound();
-
-            // Baxış sayı "Populyar" sıralaması üçündür
-            await _context.Products.Where(p => p.Id == product.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
+            if (product is null) return Array.Empty<ProductDetailVM>();
 
             var images = new List<string> { product.MainImage };
             if (!string.IsNullOrEmpty(product.HoverImage)) images.Add(product.HoverImage);
@@ -109,7 +129,7 @@ namespace Zapateria.Controllers
             {
                 Product = product,
                 Images = images,
-                GenderCategory = await _context.Categories.FirstOrDefaultAsync(c => c.FilterKey == "gender" && c.FilterValue == product.Gender),
+                GenderCategory = await _context.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.FilterKey == "gender" && c.FilterValue == product.Gender),
                 Related = await _context.Products
                     .Where(p => p.IsActive && p.Id != product.Id && p.CategoryId == product.CategoryId && p.Gender == product.Gender)
                     .OrderByDescending(p => p.CreatedAt)
@@ -117,7 +137,7 @@ namespace Zapateria.Controllers
                     .ToCards()
                     .ToListAsync()
             };
-            return View("Details", vm);
+            return new[] { vm };
         }
 
         // İstək siyahısı: "wishlist" cookie-sindəki id-lər (məs. 1-4-7)

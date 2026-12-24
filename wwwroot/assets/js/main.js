@@ -421,6 +421,24 @@
   $$('form[data-confirm]').forEach((f) => on(f, 'submit', (e) => {
     if (!confirm(f.dataset.confirm)) e.preventDefault();
   }));
+  // Ölkələr: Materiallar bölməsi ilə eyni qayda
+  const countryDialog = document.getElementById('country-dialog');
+  if (countryDialog) {
+    const f = $('form', countryDialog);
+    const open = (data) => {
+      $$('.field-error', countryDialog).forEach((el) => { el.textContent = ''; });
+      f.elements.Id.value = data.id || 0;
+      f.elements.Name.value = data.name || '';
+      f.elements.Code.value = data.code || '';
+      $('input[type="checkbox"][name="IsActive"]', f).checked = data.active !== 'false';
+      $('[data-country-form-title]', countryDialog).textContent = data.id ? 'Ölkəni redaktə et' : 'Yeni ölkə';
+      countryDialog.showModal();
+      f.elements.Name.focus();
+    };
+    on($('[data-country-new]'), 'click', () => open({}));
+    $$('[data-country-edit]').forEach((b) => on(b, 'click', () => open(b.dataset)));
+    if (countryDialog.dataset.openOnLoad) countryDialog.showModal();
+  }
   // Materiallar: "Yeni" boş forma ilə, "Redaktə" sətirdəki data-* ilə modalı açır
   // (skript CSP-yə görə səhifənin içində yox, buradadır)
   const materialDialog = document.getElementById('material-dialog');

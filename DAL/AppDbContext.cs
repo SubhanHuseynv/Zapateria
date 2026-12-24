@@ -39,7 +39,7 @@ namespace Zapateria.DAL
             bool catalogChanged = ChangeTracker.Entries().Any(e =>
                 e.State is (EntityState.Added or EntityState.Modified or EntityState.Deleted)
                 && e.Entity is (Product or ProductImage or ProductSize or ProductColor or Category or Brand or Color
-                    or Size or Material or Slide or Faq or CompanyValue or Setting));
+                    or Size or Material or Slide or Faq or CompanyValue or Setting or Country));
             int count = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
             if (catalogChanged) this.GetService<CatalogCache>().Invalidate();
             return count;

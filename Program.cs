@@ -168,7 +168,7 @@ namespace Zapateria
                 builder.Services.Configure<ForwardedHeadersOptions>(opt =>
                 {
                     opt.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
-                    opt.KnownNetworks.Clear();
+                    opt.KnownIPNetworks.Clear();
                     opt.KnownProxies.Clear();
                     // Saytın qarşısındakı proksi sayı (məs. Cloudflare + Nginx = 2). Yalnız sondan bu qədər ünvana inanılır.
                     opt.ForwardLimit = Math.Max(1, builder.Configuration.GetValue("Hosting:ForwardLimit", 1));

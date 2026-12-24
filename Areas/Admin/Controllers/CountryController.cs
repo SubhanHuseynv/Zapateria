@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Zapateria.DAL;
 using Zapateria.Models;
+using Zapateria.Utilities.Helpers;
 
 namespace Zapateria.Areas.Admin.Controllers
 {
@@ -63,7 +64,14 @@ namespace Zapateria.Areas.Admin.Controllers
             }
             else
             {
-                country.Code = form.Code;
+                if (country.Code != form.Code)
+                {
+                    // Code alternativ açardır: EF izlədiyi obyektdə onu dəyişməyə icazə vermir, ona görə birbaşa bazada yenilənir
+                    await _context.Countries.Where(c => c.Id == form.Id).ExecuteUpdateAsync(s => s.SetProperty(c => c.Code, form.Code));
+                    _context.Entry(country).State = EntityState.Detached;
+                    country = await _context.Countries.FindAsync(form.Id);
+                    if (country is null) return NotFound();
+                }
                 country.Name = form.Name;
                 country.IsActive = form.IsActive;
                 Success($"“{form.Name}” yadda saxlanıldı.");
@@ -107,8 +115,8 @@ namespace Zapateria.Areas.Admin.Controllers
             IQueryable<Country> query = _context.Countries;
             if (!string.IsNullOrWhiteSpace(q))
             {
-                string term = $"%{q.Trim()}%";
-                query = query.Where(c => EF.Functions.ILike(c.Name, term) || EF.Functions.ILike(c.Code, term));
+                string term = Ui.LikePattern(q);
+                query = query.Where(c => EF.Functions.ILike(c.Name, term, "\\") || EF.Functions.ILike(c.Code, term, "\\"));
             }
             if (status == "active") query = query.Where(c => c.IsActive);
             if (status == "inactive") query = query.Where(c => !c.IsActive);

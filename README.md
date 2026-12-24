@@ -1,6 +1,6 @@
 # Zapatería — ASP.NET Core MVC
 
-`zapateria_themeplate` statik şablonunun MVC versiyası: ASP.NET Core 8, EF Core 8, PostgreSQL, Identity.
+`zapateria_themeplate` statik şablonunun MVC versiyası: ASP.NET Core 10, EF Core 10, PostgreSQL, Identity.
 Struktur `miniProject MVC` layihəsindəki kimidir: `DAL/AppDbContext`, `Models/Base/BaseEntity`, `Services/LayoutService`,
 `Utilities/Extensions/FileHelpers`, `ViewModels`, `Areas/Admin`.
 

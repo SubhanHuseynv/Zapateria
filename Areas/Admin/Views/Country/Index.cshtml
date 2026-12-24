@@ -67,7 +67,7 @@
 <p class="mt-3 text-xs text-muted">Deaktiv ölkə yeni brend və məhsullarda seçilə bilmir, amma onu artıq istifadə edənlərdə qalır. İstifadə olunan ölkə silinmir və kodu dəyişdirilmir.</p>
 
 @section AfterMain {
-<!-- Ölkə forması: əlavə və redaktə üçün ortaqdır (Id = 0 — yeni) -->
+@* Ölkə forması: əlavə və redaktə üçün ortaqdır (Id = 0 — yeni) *@
 <dialog id="country-dialog" aria-labelledby="country-dialog-title" class="material-dialog" data-open-on-load="@(openDialog ? "true" : null)">
   <form asp-action="Save" method="post" class="space-y-4 p-6">
     <div class="flex items-center justify-between gap-3">
@@ -93,28 +93,4 @@
     </div>
   </form>
 </dialog>
-<script>
-  // Modalı açır: "Yeni" boş forma ilə, "Redaktə" sətirdəki data-* ilə doldurulur
-  (function () {
-    var dialog = document.getElementById('country-dialog');
-    var form = dialog.querySelector('form');
-    var title = dialog.querySelector('[data-country-form-title]');
-    var clearErrors = function () { dialog.querySelectorAll('.field-error').forEach(function (e) { e.textContent = ''; }); };
-    var open = function (data) {
-      clearErrors();
-      form.elements.Id.value = data.id || 0;
-      form.elements.Name.value = data.name || '';
-      form.elements.Code.value = data.code || '';
-      form.querySelector('input[type=checkbox][name=IsActive]').checked = data.active !== 'false';
-      title.textContent = data.id ? 'Ölkəni redaktə et' : 'Yeni ölkə';
-      dialog.showModal();
-      form.elements.Name.focus();
-    };
-    document.querySelector('[data-country-new]').addEventListener('click', function () { open({}); });
-    document.querySelectorAll('[data-country-edit]').forEach(function (b) {
-      b.addEventListener('click', function () { open(b.dataset); });
-    });
-    if (dialog.dataset.openOnLoad) dialog.showModal();
-  })();
-</script>
 }

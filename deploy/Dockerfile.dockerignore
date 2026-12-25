@@ -1,0 +1,9 @@
+.git
+.github
+.vs
+bin
+obj
+deploy
+appsettings.Local.json
+appsettings.*.local.json
+*.user

@@ -1,0 +1,4 @@
+# HTTPS sertifikatı avtomatik alınır və yenilənir
+{$SITE_ADDRESSES} {
+	reverse_proxy web:8080
+}
